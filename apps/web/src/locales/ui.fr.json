@@ -1,0 +1,13 @@
+{
+  "title": "Forge ton deck", "home": "Accueil", "create": "Créer mon deck", "handle": "Pseudo public", "avatar": "Avatar maison",
+  "reroll": "Nouveau tirage", "offer": "Offre", "solo": "Deck solo : 8,90 € TTC", "duo": "Pack Duo, 2 decks : 14,90 € TTC",
+  "rival": "Pseudo du 2e joueur", "preview": "Aperçu", "parent": "Résumé parent", "pod": "Deck imprimé (plus tard) : 19,90 € TTC",
+  "noAccount": "Aucun compte joueur.", "optin": "J’accepte de recevoir le lien du PDF par e-mail.", "email": "E-mail du parent",
+  "waiver": "Je demande la fourniture immédiate du PDF et je renonce expressément à mon droit de rétractation.",
+  "turnstile": "Vérification anti-robot", "pay": "Payer", "soon": "Le paiement n’est pas encore ouvert.",
+  "invalid": "Vérifie les pseudos et les champs demandés.", "failed": "La demande a échoué. Réessaie plus tard.",
+  "xray": "Révélation X-Ray", "badLink": "Ce lien de carte n’est pas valide.", "rules": "Règles et gages Trade",
+  "findPdf": "Retrouver mon PDF", "reference": "Référence de commande (cs_…)", "check": "Vérifier",
+  "download": "Télécharger le PDF", "processing": "Ton PDF est en préparation.", "slow": "La préparation prend plus de temps que prévu. Reviens avec ta référence.",
+  "refunded": "Commande remboursée : téléchargement fermé.", "orderFailed": "La génération a échoué. Contacte le support avec ta référence."
+}

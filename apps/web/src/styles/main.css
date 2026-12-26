@@ -1,0 +1,28 @@
+@import "./tokens.css";
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-canvas); color: var(--text); font: 16px/1.45 Inter, system-ui, sans-serif; }
+a { color: var(--accent); }
+header, main, footer { max-width: 75rem; margin: auto; padding: 1rem; }
+header, .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.panel { background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin-top: 1rem; }
+label { display: flex; gap: .5rem; align-items: center; margin: .6rem 0; }
+label.field { flex-direction: column; align-items: stretch; }
+input, select, button { font: inherit; color: var(--text); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 6px; padding: .55rem .7rem; }
+button { cursor: pointer; }
+button.primary { background: var(--accent); color: #061018; width: 100%; font-weight: 600; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.deck { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+.card { --x: 50%; --y: 50%; position: relative; aspect-ratio: 63.5 / 88.9; padding: .75rem; border: 2px solid var(--tier); border-radius: 10px; background: var(--bg-surface); overflow: hidden; display: flex; flex-direction: column; gap: .35rem; touch-action: pan-y; font-size: .8rem; }
+.card h3, .card p { margin: 0; }
+.T1 { --tier: var(--t1); } .T2 { --tier: var(--t2); } .T3 { --tier: var(--t3); } .T4 { --tier: var(--t4); }
+.T5 { border-color: transparent; background: linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box, var(--t5) border-box; }
+.card::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .2s;
+  background: radial-gradient(circle at var(--x) var(--y), #ffffff38, transparent 45%); }
+.card.foil::after { opacity: 1; }
+.art { flex: 1; display: grid; place-items: center; background: var(--bg-elevated); border-radius: 6px; color: var(--muted); }
+.stats { display: flex; justify-content: space-between; font-family: ui-monospace, monospace; }
+.mark { position: absolute; top: 45%; left: 0; right: 0; text-align: center; transform: rotate(-24deg); color: #f1f5f955; pointer-events: none; }
+.note { color: var(--muted); font-size: .85rem; }
+.error { color: var(--err); }
+.xray:not(.on) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .card::after { transition: none; } }

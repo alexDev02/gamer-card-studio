@@ -1,0 +1,4 @@
+{ "guideTitle": "Parent guide", "guide": ["Print at 100% scale, without “fit to page”.", "Recommended paper: 160 to 250 gsm.", "Double-sided: flip on the long edge.", "Cut along the marks in the margins.", "Holo Hack: apply clear holographic adhesive film to the card before cutting."],
+  "box": "Cut and fold box", "trade": "QR Trade sheet", "atelier": "Workshop Edition: your turn to draw", "atelierName": "Name",
+  "mailSubject": "Your deck is ready", "mailBody": "Here is the download page for your PDF:",
+  "confirmSubject": "Your order confirmation", "confirmBody": "Order confirmed. You requested immediate supply of the PDF and expressly waived your right of withdrawal." }

@@ -1,0 +1,46 @@
+name = "gcs-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Local (wrangler dev) : secrets dans .dev.vars
+[vars]
+APP_ENV = "local"
+PUBLIC_BASE_URL = "http://localhost:5173"
+MAIL_FROM = ""
+SEND_CONTRACT_CONFIRMATION = "false"
+
+[[r2_buckets]]
+binding = "ORDERS"
+bucket_name = "gcs-orders-local"
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "local-state"
+
+[env.staging]
+# routes = [{ pattern = "REPLACE_DOMAIN/api/*", zone_name = "REPLACE_ZONE" }]
+[env.staging.vars]
+APP_ENV = "staging"
+PUBLIC_BASE_URL = "https://REPLACE_STAGING_DOMAIN"
+MAIL_FROM = ""
+SEND_CONTRACT_CONFIRMATION = "false"
+[[env.staging.r2_buckets]]
+binding = "ORDERS"
+bucket_name = "gcs-orders-staging"
+[[env.staging.kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_STAGING_KV_ID"
+
+[env.prod]
+# routes = [{ pattern = "REPLACE_DOMAIN/api/*", zone_name = "REPLACE_ZONE" }]
+[env.prod.vars]
+APP_ENV = "prod"
+PUBLIC_BASE_URL = "https://REPLACE_PROD_DOMAIN"
+MAIL_FROM = ""
+SEND_CONTRACT_CONFIRMATION = "false"
+[[env.prod.r2_buckets]]
+binding = "ORDERS"
+bucket_name = "gcs-orders-prod"
+[[env.prod.kv_namespaces]]
+binding = "STATE"
+id = "REPLACE_PROD_KV_ID"

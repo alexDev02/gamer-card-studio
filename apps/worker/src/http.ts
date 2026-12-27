@@ -12,6 +12,9 @@ export interface Env {
   TURNSTILE_SECRET_KEY: string;
   DOWNLOAD_SIGNING_KEY: string;
   MAIL_API_KEY?: string;
+  ROBLOX_AVATAR_ENABLED?: string;
+  ROBLOX_SIGNALS_BADGES_ENABLED?: string;
+  ROBLOX_RIGHTS_TEXT_VERSION?: string;
 }
 
 export const DAY = 86400;
@@ -63,6 +66,11 @@ const hmacKey = (env: Env): Promise<CryptoKey> => {
   return crypto.subtle.importKey("raw", new TextEncoder().encode(env.DOWNLOAD_SIGNING_KEY),
     { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 };
+
+export async function sign(env: Env, data: string): Promise<string> {
+  const mac = await crypto.subtle.sign("HMAC", await hmacKey(env), new TextEncoder().encode(data));
+  return Array.from(new Uint8Array(mac), (b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 export async function signToken(env: Env, sessionId: string, now = Date.now()): Promise<string> {
   const data = `${sessionId}.${Math.floor(now / 1000) + TOKEN_TTL}`;

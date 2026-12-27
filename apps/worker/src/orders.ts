@@ -9,8 +9,10 @@ export const stripeClient = (env: Env): Stripe => new Stripe(env.STRIPE_SECRET_K
 export const pdfKey = (sessionId: string): string => `orders/${sessionId}/deck.pdf`;
 const KEEP = RETENTION_DAYS * DAY;
 
+export const avatarKey = (id: string, i: number): string => `staging/avatars/${id}${i ? "-2" : ""}.png`;
+
 export type State = "processing" | "ready" | "failed";
-export interface OrderState { status: State; seed: string; locale: "fr-FR" | "en-US"; emailSent: boolean }
+export interface OrderState { status: State; seed: string; locale: "fr-FR" | "en-US"; emailSent: boolean; mode: string; bonus: string }
 
 export const isRefunded = async (env: Env, id: string): Promise<boolean> => (await env.STATE.get(`refunded:${id}`)) !== null;
 export const getState = (env: Env, id: string): Promise<OrderState | null> => env.STATE.get<OrderState>(`state:${id}`, "json");
@@ -36,6 +38,7 @@ export async function fulfil(env: Env, session: Stripe.Checkout.Session): Promis
   if (await isRefunded(env, id)) return;
   const state: OrderState = {
     status: "processing", seed: meta["deck_seed"] ?? "", locale: meta["locale"] === "en-US" ? "en-US" : "fr-FR", emailSent: false,
+    mode: meta["game_mode"] ?? "balanced", bonus: meta["bonus"] ?? "0",
   };
   await setState(env, id, state);
   try {
@@ -43,7 +46,16 @@ export async function fulfil(env: Env, session: Stripe.Checkout.Session): Promis
     if (!draft.success || preflight(draft.data, { baseUrl: env.PUBLIC_BASE_URL }).computedSpecSha256 !== meta["deck_spec_sha256"]) {
       throw new Error("draft_missing_or_altered");
     }
-    await env.ORDERS.put(pdfKey(id), await buildPdf(draft.data, env.PUBLIC_BASE_URL), { httpMetadata: { contentType: "application/pdf" } });
+    // Copie le brouillon sous l'identifiant de commande ; absent ou illisible = avatar maison.
+    const photos = await Promise.all([0, 1].map(async (i) => {
+      const source = meta[`avatar_${i}`];
+      const file = source ? await env.ORDERS.get(source) : null;
+      if (!file) return null;
+      const bytes = new Uint8Array(await new Response(file.body).arrayBuffer());
+      await env.ORDERS.put(avatarKey(id, i), bytes, { httpMetadata: { contentType: "image/png" } });
+      return bytes;
+    }));
+    await env.ORDERS.put(pdfKey(id), await buildPdf(draft.data, env.PUBLIC_BASE_URL, photos), { httpMetadata: { contentType: "application/pdf" } });
   } catch (error) {
     await setState(env, id, { ...state, status: "failed" });
     throw error;

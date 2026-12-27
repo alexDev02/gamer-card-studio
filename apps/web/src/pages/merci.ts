@@ -24,7 +24,7 @@ async function poll(attempt: number): Promise<void> {
   }
 }
 
-const reference = h("input", { name: "session_id", required: "", pattern: "cs_[A-Za-z0-9_]+", value: sessionId });
+const reference = h("input", { id: "session-id", name: "session_id", required: "", pattern: "cs_[A-Za-z0-9_]+", value: sessionId });
 const form = h("form", { class: "panel", method: "get" },
   h("label", { class: "field" }, t.reference, reference), h("input", { type: "hidden", name: "lang", value: lang }),
   h("button", { type: "submit" }, t.check));

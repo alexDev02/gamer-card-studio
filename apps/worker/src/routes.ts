@@ -1,7 +1,8 @@
 import { preflight } from "@gcs/deck-core";
 import type Stripe from "stripe";
+import { avatarEnabled, requireRights, verifyProof } from "./avatar";
 import { ApiError, checkTurnstile, DAY, DRAFT_TTL, json, rateLimit, readJson, RETENTION_DAYS, verifyToken, type Env } from "./http";
-import { download, fulfil, getState, isRefunded, pdfKey, resend, stripeClient } from "./orders";
+import { avatarKey, download, fulfil, getState, isRefunded, pdfKey, resend, stripeClient } from "./orders";
 import { isPrintable } from "./pdf";
 
 const SESSION = /^cs_[A-Za-z0-9_]{1,200}$/;
@@ -18,6 +19,11 @@ export async function checkout(req: Request, env: Env): Promise<Response> {
     throw new ApiError(422, "PREFLIGHT_FAILED", "Deck refusé", result.errors.map((e) => ({ path: e.field, reason: e.code })));
   }
   const spec = body["spec"] as Parameters<typeof isDuo>[0];
+  const players = [spec.primary, ...(spec.duo ? [spec.duo] : [])];
+  const certified = avatarEnabled(env) && players.some((p) => p.avatarSource === "roblox");
+  if (certified) requireRights(env, body);
+  const proofs = (body["proofs"] ?? []) as unknown[];
+  const avatarKeys = await Promise.all(players.map((p, i) => verifyProof(env, p, proofs[i])));
   const texts = [spec.primary, spec.duo].flatMap((d) => (d ? [d.handle, ...d.cards.map((c) => c.customPunchline ?? "")] : []));
   if (!(await isPrintable(texts.join(" ")))) {
     throw new ApiError(422, "PREFLIGHT_FAILED", "Caractères non imprimables (emoji ou alphabet non latin)");
@@ -41,6 +47,9 @@ export async function checkout(req: Request, env: Env): Promise<Response> {
     cancel_url: `${env.PUBLIC_BASE_URL}/decks/studio-a?lang=${lang}`,
     ...(optin ? { customer_email: email as string } : {}),
     metadata: {
+      game_mode: spec.gameMode, bonus: String(spec.primary.bonus),
+      ...(certified ? { rights_certified_at: new Date().toISOString(), rights_text_version: env.ROBLOX_RIGHTS_TEXT_VERSION ?? "" } : {}),
+      ...Object.fromEntries(avatarKeys.flatMap((k, i) => (k ? [[`avatar_${i}`, k]] : []))),
       offer_tier: "v1_pdf", adapter_id: spec.adapterId, locale: spec.locale, duo: String(duo),
       deck_seed: spec.primary.deckSeed, deck_spec_sha256: sha, draft_kv_key: draftKey,
       parent_email_optin: String(optin), withdrawal_waiver: "true", waiver_at: new Date().toISOString(),
@@ -56,7 +65,7 @@ async function revoke(env: Env, paymentIntent: unknown): Promise<void> {
   id ??= (await stripeClient(env).checkout.sessions.list({ payment_intent: paymentIntent, limit: 1 })).data[0]?.id ?? null;
   if (!id) return;
   await env.STATE.put(`refunded:${id}`, "1", { expirationTtl: 400 * DAY });
-  await env.ORDERS.delete(pdfKey(id));
+  await env.ORDERS.delete([pdfKey(id), avatarKey(id, 0), avatarKey(id, 1)]);
 }
 
 export async function webhook(req: Request, env: Env): Promise<Response> {
@@ -107,7 +116,7 @@ export async function orderStatus(req: Request, env: Env): Promise<Response> {
   if (state.status !== "ready") return json({ ...base, status: state.status });
   const lang = state.locale.slice(0, 2);
   return json({ ...base, status: "ready", download: await download(env, id), emailOptInSent: state.emailSent,
-    shareUrl: `${env.PUBLIC_BASE_URL}/score?v=1&a=studio-a&s=${state.seed}&c=5&lang=${lang}` });
+    shareUrl: `${env.PUBLIC_BASE_URL}/score?v=2&a=studio-a&s=${state.seed}&c=5&m=${state.mode}&b=${state.bonus}&lang=${lang}` });
 }
 
 export async function downloadPdf(req: Request, env: Env): Promise<Response> {

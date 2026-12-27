@@ -1,5 +1,5 @@
 import {
-  A4, buildScoreUrl, CARD, CARD_BOXES, layoutAtelierSheet, layoutBacks, layoutFoldingBox, layoutFronts, layoutTradeSheet,
+  A4, avatarShapes, CARD, CARD_BOXES, layoutAtelierSheet, layoutBacks, layoutFoldingBox, layoutFronts, layoutTradeSheet,
   PALETTE, TRADE_RULES, trimBox, type DeckSpec, type PlayerDeck, type Rect,
 } from "@gcs/deck-core";
 import en from "@gcs/deck-core/locales/en.json";
@@ -69,7 +69,7 @@ function frame(page: PDFPage, cell: Rect, colors: readonly string[]): (r: Rect) 
 const tierColors = (rarity: keyof typeof PALETTE): string[] =>
   rarity === "T5" ? ["#EC4899", "#F59E0B", "#06B6D4"] : [PALETTE[rarity].primary];
 
-export async function buildPdf(spec: DeckSpec, baseUrl: string): Promise<Uint8Array> {
+export async function buildPdf(spec: DeckSpec, _baseUrl: string, photos: readonly (Uint8Array | null)[] = []): Promise<Uint8Array> {
   const isEn = spec.locale === "en-US";
   const game = isEn ? en : fr;
   const txt = isEn ? pdfEn : pdfFr;
@@ -79,7 +79,9 @@ export async function buildPdf(spec: DeckSpec, baseUrl: string): Promise<Uint8Ar
   const newPage = (): PDFPage => doc.addPage([pt(A4.width), pt(A4.height)]);
   const decks: PlayerDeck[] = [spec.primary, ...(spec.duo ? [spec.duo] : [])];
 
-  for (const deck of decks) {
+  for (const [index, deck] of decks.entries()) {
+    const raw = photos[index];
+    const photo = raw ? await doc.embedPng(raw).catch(() => null) : null;
     for (const side of ["front", "back"] as const) {
       const page = newPage();
       const cells = side === "front" ? layoutFronts() : layoutBacks();
@@ -94,13 +96,21 @@ export async function buildPdf(spec: DeckSpec, baseUrl: string): Promise<Uint8Ar
           return;
         }
         const c = game.cards[card.key as keyof typeof game.cards];
-        write(page, bold, `${card.rarity} ${game.rarities[card.rarity]} · OVR ${card.stats.ovr}`, at(CARD_BOXES.header));
+        write(page, bold, `${game.rarities[card.rarity]} · ${game.stats.ovr} ${card.stats.ovr}`, at(CARD_BOXES.header));
         box(page, at(CARD_BOXES.art), undefined, color(PALETTE[card.rarity].primary));
-        write(page, bold, deck.handle, at({ ...CARD_BOXES.art, x: 7, y: 30, width: 49 }), 14);
+        const spot = at({ x: 14.75, y: 14, width: 34, height: 34 });
+        if (photo) {
+          page.drawImage(photo, { x: pt(spot.x), y: pt(A4.height - spot.y - spot.height), width: pt(spot.width), height: pt(spot.height) });
+        } else {
+          for (const s of avatarShapes(deck.avatarThemeId, deck.avatarModelId)) {
+            page.drawSvgPath(s.d, { x: pt(spot.x), y: pt(A4.height - spot.y), scale: pt(spot.width) / 100, color: color(s.fill), borderWidth: 0 });
+          }
+        }
+        write(page, bold, deck.handle, at({ ...CARD_BOXES.art, y: 49.5, height: 5 }), 10);
         write(page, bold, c.title, at(CARD_BOXES.title), 12);
         write(page, font, c.ability, at(CARD_BOXES.ability));
         write(page, font, card.customPunchline ?? c.flavor, at(CARD_BOXES.flavor));
-        write(page, font, `RIG ${card.stats.rig}   VEL ${card.stats.vel}   AURA ${card.stats.aura}`, at(CARD_BOXES.stats));
+        write(page, font, `${game.stats.rig} ${card.stats.rig}   ${game.stats.vel} ${card.stats.vel}   ${game.stats.aura} ${card.stats.aura}`, at(CARD_BOXES.stats));
       });
       cropMarks(page, cells.slice(0, deck.cards.length));
     }
@@ -123,8 +133,7 @@ export async function buildPdf(spec: DeckSpec, baseUrl: string): Promise<Uint8Ar
     const at = frame(trade, cell, [PALETTE.T3.primary]);
     write(trade, bold, game.trade.rules[id].title, at(CARD_BOXES.header), 10);
     write(trade, font, game.trade.rules[id].text, at({ ...CARD_BOXES.header, y: 14 }));
-    const url = buildScoreUrl({ baseUrl, adapterId: spec.adapterId, deckSeed: spec.primary.deckSeed, slot: 5, lang: isEn ? "en" : "fr" });
-    qr(trade, url, at(CARD_BOXES.art).x + 10, at(CARD_BOXES.art).y + 8, 35);
+    qr(trade, wild.qrTarget, at(CARD_BOXES.art).x + 10, at(CARD_BOXES.art).y + 8, 35);
   });
   cropMarks(trade, cells);
 

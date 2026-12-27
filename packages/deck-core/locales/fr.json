@@ -2,7 +2,7 @@
   "locale": "fr-FR",
   "legal": {
     "independentDisclaimer": "Application indépendante, non affiliée aux éditeurs de jeux ; scores et rangs à vocation ludique.",
-    "playfulDraw": "Tirage ludique aléatoire : aucune statistique de jeu réelle."
+    "playfulDraw": "Notes ludiques, non officielles."
   },
   "rarities": {
     "T1": "Commune",
@@ -58,7 +58,7 @@
       "flavor": "Dernière seconde, zéro panique."
     },
     "regulier_t4": {
-      "title": "Régulier T4",
+      "title": "Le Régulier",
       "ability": "Constance totale",
       "flavor": "Toujours là quand ça compte."
     },
@@ -115,5 +115,46 @@
         "text": "Double mise autorisée sur ce tour."
       }
     }
+  },
+  "stats": {
+    "ovr": "Note",
+    "rig": "Puissance",
+    "vel": "Vitesse",
+    "aura": "Charisme"
+  },
+  "modes": {
+    "balanced": "Aucun / Polyvalent",
+    "obby": "Parcours d’obstacles",
+    "arena": "Combats en arène",
+    "tycoon": "Construction et gestion"
+  },
+  "themes": {
+    "adventure": "Aventure",
+    "arcade": "Arcade",
+    "future": "Futur",
+    "nature": "Nature",
+    "sport": "Sport"
+  },
+  "models": {
+    "adventure-1": "Éclaireur",
+    "adventure-2": "Cartographe",
+    "adventure-3": "Grimpeur",
+    "adventure-4": "Pisteur",
+    "arcade-1": "Joystick",
+    "arcade-2": "Pixel",
+    "arcade-3": "Combo",
+    "arcade-4": "Bonus",
+    "future-1": "Pilote",
+    "future-2": "Navette",
+    "future-3": "Circuit",
+    "future-4": "Comète",
+    "nature-1": "Pousse",
+    "nature-2": "Fougère",
+    "nature-3": "Rivière",
+    "nature-4": "Sommet",
+    "sport-1": "Sprinteur",
+    "sport-2": "Capitaine",
+    "sport-3": "Gardien",
+    "sport-4": "Ailier"
   }
 }

@@ -2,7 +2,7 @@
   "locale": "en-US",
   "legal": {
     "independentDisclaimer": "Independent app, not affiliated with game publishers; scores and ranks are for entertainment.",
-    "playfulDraw": "Random draw for fun: no real game statistics."
+    "playfulDraw": "Just-for-fun ratings, not official."
   },
   "rarities": {
     "T1": "Common",
@@ -58,7 +58,7 @@
       "flavor": "Final second, zero panic."
     },
     "regulier_t4": {
-      "title": "T4 Regular",
+      "title": "The Regular",
       "ability": "Total consistency",
       "flavor": "Always there when it counts."
     },
@@ -115,5 +115,46 @@
         "text": "Double stakes allowed this turn."
       }
     }
+  },
+  "stats": {
+    "ovr": "Rating",
+    "rig": "Power",
+    "vel": "Speed",
+    "aura": "Charisma"
+  },
+  "modes": {
+    "balanced": "None / All-round",
+    "obby": "Obstacle courses",
+    "arena": "Arena battles",
+    "tycoon": "Building and managing"
+  },
+  "themes": {
+    "adventure": "Adventure",
+    "arcade": "Arcade",
+    "future": "Future",
+    "nature": "Nature",
+    "sport": "Sport"
+  },
+  "models": {
+    "adventure-1": "Scout",
+    "adventure-2": "Mapmaker",
+    "adventure-3": "Climber",
+    "adventure-4": "Tracker",
+    "arcade-1": "Joystick",
+    "arcade-2": "Pixel",
+    "arcade-3": "Combo",
+    "arcade-4": "Bonus",
+    "future-1": "Pilot",
+    "future-2": "Shuttle",
+    "future-3": "Circuit",
+    "future-4": "Comet",
+    "nature-1": "Sprout",
+    "nature-2": "Fern",
+    "nature-3": "River",
+    "nature-4": "Summit",
+    "sport-1": "Sprinter",
+    "sport-2": "Captain",
+    "sport-3": "Keeper",
+    "sport-4": "Winger"
   }
 }

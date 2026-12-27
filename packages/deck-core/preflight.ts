@@ -1,9 +1,10 @@
-import { SCOPE, TRADE_RULES } from "./constants";
+import { TRADE_RULES } from "./constants";
 import en from "./locales/en.json";
 import fr from "./locales/fr.json";
 import { CARD } from "./pdf-layout";
 import { deckSpecSchema, PUNCHLINE_MAX, type DeckSpec, type PlayerDeck, type PreflightIssue, type PreflightResult } from "./schemas";
-import { buildScoreUrl, deriveDeckSeed, drawDeck } from "./seed";
+import { deriveHybridSeed, drawHybridDeck } from "./hybrid";
+import { buildScoreUrl } from "./seed";
 import { sha256Hex } from "./sha256";
 
 export const EXPANSION = 0.15;
@@ -59,19 +60,16 @@ export function checkImage(img: ImageAsset): PreflightIssue[] {
 function checkPlayer(spec: DeckSpec, player: PlayerDeck, path: "primary" | "duo", baseUrl: string): PreflightIssue[] {
   const out: PreflightIssue[] = [];
   const variant = path === "duo" ? "duo-second" : "solo";
-  const deckSeed = deriveDeckSeed({
-    adapterId: spec.adapterId, playerRef: player.handle, editionSeed: player.editionSeed,
-    scopeType: SCOPE.type, scopeValue: SCOPE.value,
-  });
-  if (deckSeed !== player.deckSeed) out.push(issue("DRAW_MISMATCH", `${path}.deckSeed`, "Seed incohérent"));
-  const expected = drawDeck(spec.adapterId, deckSeed, variant).cards;
+  const deckSeed = deriveHybridSeed(spec.adapterId, player.handle, spec.gameMode, player.editionSeed);
+  if (deckSeed !== player.deckSeed) out.push(issue("DRAW_MISMATCH", `${path}.deckSeed`, "Tirage incohérent"));
+  const expected = drawHybridDeck(spec.adapterId, deckSeed, spec.gameMode, variant, player.bonus).cards;
   const lang = spec.locale === "fr-FR" ? "fr" : "en";
 
   player.cards.forEach((card, i) => {
     const field = `${path}.cards[${i}]`;
     const { customPunchline, allowTranslation: _fixed, qrTarget, ...drawn } = card;
     if (canonicalJson(drawn) !== canonicalJson(expected[i])) out.push(issue("DRAW_MISMATCH", field, "Carte différente du tirage"));
-    const url = buildScoreUrl({ baseUrl, adapterId: spec.adapterId, deckSeed, slot: i + 1, lang, variant });
+    const url = buildScoreUrl({ baseUrl, adapterId: spec.adapterId, deckSeed, slot: i + 1, lang, variant, gameMode: spec.gameMode, bonus: player.bonus });
     if (qrTarget !== url) out.push(issue("QR_MISMATCH", `${field}.qrTarget`, "Cible QR inattendue"));
     if (customPunchline !== null && length(customPunchline) > PUNCHLINE_MAX) {
       out.push(issue("MAX_LENGTH_EXCEEDED", `${field}.customPunchline`, `Maximum ${PUNCHLINE_MAX} caractères`));

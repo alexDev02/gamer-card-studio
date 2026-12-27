@@ -1,1 +1,0 @@
-import{a as e,i as t,r,s as n}from"./common-D797WgqW.js";e(r(`h1`,{},n.title),r(`a`,{href:`/decks/studio-a?lang=${t}`},n.create));

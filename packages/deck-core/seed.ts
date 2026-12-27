@@ -115,11 +115,15 @@ export interface ScoreUrlInput {
   readonly slot: number;
   readonly lang: "fr" | "en";
   readonly variant?: DeckVariant;
+  /** Présent = lien v2. */
+  readonly gameMode?: string;
+  readonly bonus?: number;
 }
 
 /** Aucun pseudo dans l'URL. `d=2` identifie le 2e deck Duo. */
 export function buildScoreUrl(u: ScoreUrlInput): string {
   const base = u.baseUrl.replace(/\/+$/, "");
   const duo = u.variant === "duo-second" ? "&d=2" : "";
-  return `${base}/score?v=${ENGINE_VERSION}&a=${u.adapterId}&s=${u.deckSeed}&c=${u.slot}&lang=${u.lang}${duo}`;
+  const v2 = u.gameMode === undefined ? "" : `&m=${u.gameMode}&b=${u.bonus ?? 0}`;
+  return `${base}/score?v=${v2 ? 2 : ENGINE_VERSION}&a=${u.adapterId}&s=${u.deckSeed}&c=${u.slot}${v2}&lang=${u.lang}${duo}`;
 }

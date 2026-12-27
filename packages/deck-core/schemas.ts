@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { ADAPTER_IDS, HOUSE_AVATARS, RARITY_CODES, SCOPE } from "./constants";
+import { AVATAR_THEMES, GAME_MODES, modelIds } from "./catalog";
+import { ADAPTER_IDS, RARITY_CODES, SCOPE } from "./constants";
 
 export const HANDLE_MAX = 20;
 export const PUNCHLINE_MAX = 44;
@@ -21,16 +22,20 @@ export const cardSchema = z.strictObject({
 
 export const playerDeckSchema = z.strictObject({
   handle: z.string().trim().min(1).max(HANDLE_MAX),
-  avatarSource: z.literal("house"),
-  avatarRef: z.enum(HOUSE_AVATARS),
+  avatarSource: z.enum(["roblox", "preset"]),
+  avatarThemeId: z.enum(AVATAR_THEMES),
+  avatarModelId: z.string(),
+  bonus: z.number().int().min(0).max(6),
   editionSeed: z.string().regex(/^sd_[0-9a-f]{16}$/),
   deckSeed: z.string().regex(/^[0-9a-f]{32}$/),
   cards: z.array(cardSchema).length(5),
-});
+}).refine((p) => modelIds(p.avatarThemeId).includes(p.avatarModelId), { path: ["avatarModelId"], message: "Modèle inconnu" })
+  .refine((p) => p.avatarSource === "roblox" || p.bonus === 0, { path: ["bonus"], message: "Bonus réservé à l’avatar importé" });
 
 export const deckSpecSchema = z.strictObject({
-  schemaVersion: z.literal("1.2.0"),
-  engineVersion: z.literal(1),
+  schemaVersion: z.literal("1.3.0"),
+  engineVersion: z.literal(2),
+  gameMode: z.enum(GAME_MODES),
   adapterId: z.enum(ADAPTER_IDS),
   locale,
   scope: z.strictObject({ type: z.literal(SCOPE.type), value: z.literal(SCOPE.value) }),

@@ -1,4 +1,4 @@
-import { buildScoreUrl, deriveDeckSeed, drawDeck, orderStatusResponseSchema, preflight, type DeckSpec, type PlayerDeck } from "@gcs/deck-core";
+import { buildPlayer, orderStatusResponseSchema, preflight, type DeckSpec, type PlayerDeck } from "@gcs/deck-core";
 import { PDFDocument } from "pdf-lib";
 import Stripe from "stripe";
 import { describe, expect, it } from "vitest";
@@ -6,20 +6,17 @@ import { worker } from "../src/index";
 import { signToken, verifyToken, type Env } from "../src/http";
 
 const baseUrl = "https://x.test";
-function player(handle: string, variant: "solo" | "duo-second"): PlayerDeck {
-  const editionSeed = "sd_0123456789abcdef";
-  const deckSeed = deriveDeckSeed({ adapterId: "studio-a", playerRef: handle, editionSeed });
-  return { handle, avatarSource: "house", avatarRef: "house-01", editionSeed, deckSeed,
-    cards: drawDeck("studio-a", deckSeed, variant).cards.map((c) => ({ ...c, customPunchline: null, allowTranslation: false as const,
-      qrTarget: buildScoreUrl({ baseUrl, adapterId: "studio-a", deckSeed, slot: c.slot, lang: "fr", variant }) })) };
-}
+const player = (handle: string, variant: "solo" | "duo-second"): PlayerDeck => buildPlayer({
+  handle, variant, editionSeed: "sd_0123456789abcdef", gameMode: "balanced", avatarSource: "preset",
+  avatarThemeId: "sport", avatarModelId: "sport-1", bonus: 0, baseUrl, lang: "fr",
+});
 
 function fakeEnv(): { env: Env; files: Map<string, Uint8Array> } {
   const kv = new Map<string, string>();
   const files = new Map<string, Uint8Array>();
   const STATE = { get: async (k: string, type?: string) => { const v = kv.get(k) ?? null; return v && type === "json" ? JSON.parse(v) : v; },
     put: async (k: string, v: string) => void kv.set(k, v) };
-  const ORDERS = { put: async (k: string, v: Uint8Array) => void files.set(k, v), delete: async (k: string) => void files.delete(k),
+  const ORDERS = { put: async (k: string, v: Uint8Array) => void files.set(k, v), delete: async (k: string | string[]) => void [k].flat().forEach((x) => files.delete(x)),
     get: async (k: string) => (files.has(k) ? { body: files.get(k) } : null), head: async (k: string) => files.get(k) ?? null };
   const env = { STATE, ORDERS, PUBLIC_BASE_URL: baseUrl, STRIPE_SECRET_KEY: "sk_test_x", STRIPE_WEBHOOK_SECRET: "whsec_test",
     DOWNLOAD_SIGNING_KEY: "k".repeat(32), SEND_CONTRACT_CONFIRMATION: "false", MAIL_FROM: "" } as unknown as Env;
@@ -46,7 +43,7 @@ describe("jeton", () => {
 describe("commande", () => {
   it("paiement → PDF → téléchargement → remboursement → accès fermé", async () => {
     const { env, files } = fakeEnv();
-    const spec: DeckSpec = { schemaVersion: "1.2.0", engineVersion: 1, adapterId: "studio-a", locale: "fr-FR",
+    const spec: DeckSpec = { schemaVersion: "1.3.0", engineVersion: 2, gameMode: "balanced", adapterId: "studio-a", locale: "fr-FR",
       scope: { type: "edition", value: "v1" }, primary: player("Alex_FR", "solo"), duo: player("Lea_10", "duo-second") };
     const sha = preflight(spec, { baseUrl }).computedSpecSha256 ?? "";
     await env.STATE.put(`draft:${sha}`, JSON.stringify(spec));

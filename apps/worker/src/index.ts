@@ -1,7 +1,9 @@
+import { avatarPreview } from "./avatar";
 import { ApiError, json, type Env } from "./http";
 import { checkout, downloadPdf, orderStatus, resendLink, webhook } from "./routes";
 
 const ROUTES: Record<string, (req: Request, env: Env) => Promise<Response>> = {
+  "POST /api/avatar-preview": avatarPreview,
   "POST /api/checkout": checkout,
   "POST /api/webhooks/stripe": webhook,
   "GET /api/order-status": orderStatus,

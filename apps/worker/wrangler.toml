@@ -5,6 +5,9 @@ compatibility_date = "2026-12-01"
 # Local (wrangler dev) : secrets dans .dev.vars
 [vars]
 APP_ENV = "local"
+ROBLOX_AVATAR_ENABLED = "false"
+ROBLOX_SIGNALS_BADGES_ENABLED = "false"
+ROBLOX_RIGHTS_TEXT_VERSION = "v1-staging-2026-12"
 PUBLIC_BASE_URL = "http://localhost:5173"
 MAIL_FROM = ""
 SEND_CONTRACT_CONFIRMATION = "false"
@@ -21,6 +24,9 @@ id = "local-state"
 # routes = [{ pattern = "REPLACE_DOMAIN/api/*", zone_name = "REPLACE_ZONE" }]
 [env.staging.vars]
 APP_ENV = "staging"
+ROBLOX_AVATAR_ENABLED = "true"
+ROBLOX_SIGNALS_BADGES_ENABLED = "false"
+ROBLOX_RIGHTS_TEXT_VERSION = "v1-staging-2026-12"
 PUBLIC_BASE_URL = "https://REPLACE_STAGING_DOMAIN"
 MAIL_FROM = ""
 SEND_CONTRACT_CONFIRMATION = "false"
@@ -35,6 +41,9 @@ id = "REPLACE_STAGING_KV_ID"
 # routes = [{ pattern = "REPLACE_DOMAIN/api/*", zone_name = "REPLACE_ZONE" }]
 [env.prod.vars]
 APP_ENV = "prod"
+ROBLOX_AVATAR_ENABLED = "false"
+ROBLOX_SIGNALS_BADGES_ENABLED = "false"
+ROBLOX_RIGHTS_TEXT_VERSION = "v1-staging-2026-12"
 PUBLIC_BASE_URL = "https://REPLACE_PROD_DOMAIN"
 MAIL_FROM = ""
 SEND_CONTRACT_CONFIRMATION = "false"

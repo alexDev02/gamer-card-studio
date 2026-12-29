@@ -1,0 +1,4 @@
+{ "guideTitle": "Guide parent", "guide": ["Imprimez à l’échelle 100 %, sans « ajuster à la page ».", "Papier conseillé : 160 à 250 g/m².", "Recto-verso : retournez sur le bord long.", "Découpez en suivant les repères en marge.", "Holo Hack : posez un film adhésif holographique transparent sur la carte avant de découper."],
+  "box": "Boîte à découper et plier", "trade": "Planche QR Trade", "atelier": "Édition Atelier : à toi de dessiner", "atelierName": "Nom",
+  "mailSubject": "Ton deck est prêt", "mailBody": "Voici la page de téléchargement de votre PDF :",
+  "confirmSubject": "Confirmation de votre commande", "confirmBody": "Commande confirmée. Vous avez demandé la fourniture immédiate du PDF et renoncé expressément à votre droit de rétractation." }

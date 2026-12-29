@@ -1,0 +1,1 @@
+{"name":"@gcs/web","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite","typecheck":"tsc","build":"tsc && vite build","preview":"vite preview"},"dependencies":{"@gcs/deck-core":"file:../../packages/deck-core","zod":"^4.6.7"},"devDependencies":{"typescript":"^7.1.2","vite":"^8.4.6"}}

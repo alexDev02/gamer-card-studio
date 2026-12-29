@@ -1,0 +1,6 @@
+:root {
+  --bg-canvas: #0b0f17; --bg-surface: #131a26; --bg-elevated: #1b2434; --border: #283449;
+  --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; --err: #ef4444;
+  --t1: #64748b; --t2: #2563eb; --t3: #7c3aed; --t4: #d97706;
+  --t5: linear-gradient(135deg, #ec4899, #f59e0b, #06b6d4);
+}

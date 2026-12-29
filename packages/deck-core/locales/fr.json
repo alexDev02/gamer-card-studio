@@ -1,0 +1,160 @@
+{
+  "locale": "fr-FR",
+  "legal": {
+    "independentDisclaimer": "Application indépendante, non affiliée aux éditeurs de jeux ; scores et rangs à vocation ludique.",
+    "playfulDraw": "Notes ludiques, non officielles."
+  },
+  "rarities": {
+    "T1": "Commune",
+    "T2": "Rare",
+    "T3": "Épique",
+    "T4": "Légendaire",
+    "T5": "Mythique / Wildcard"
+  },
+  "cards": {
+    "lag_shield": {
+      "title": "Lag Shield",
+      "ability": "Ignore 1 coup fantôme",
+      "flavor": "Ping à 240 ms : jamais touché."
+    },
+    "patch_notes": {
+      "title": "Patch Notes",
+      "ability": "Change une règle du tour",
+      "flavor": "Nerfé en douce entre deux manches."
+    },
+    "hitbox_mythique": {
+      "title": "Hitbox Mythique",
+      "ability": "Touche à distance",
+      "flavor": "Il était à trois mètres, juré."
+    },
+    "camera_folle": {
+      "title": "Caméra Folle",
+      "ability": "Brouille la visée adverse",
+      "flavor": "Regarde le plafond au pire moment."
+    },
+    "respawn_express": {
+      "title": "Respawn Express",
+      "ability": "Rejoue un tour perdu",
+      "flavor": "Défaite validée, retour au lobby."
+    },
+    "clean_hand": {
+      "title": "Main Propre",
+      "ability": "Réflexe de précision",
+      "flavor": "Zéro excuse, full réflexes."
+    },
+    "carry_silencieux": {
+      "title": "Carry Silencieux",
+      "ability": "Soutien discret",
+      "flavor": "Sauve la game sans un mot."
+    },
+    "architecte_chaos": {
+      "title": "Architecte du Chaos",
+      "ability": "Construction éclair",
+      "flavor": "Construit l’impensable en dix secondes."
+    },
+    "sang_froid": {
+      "title": "Sang-Froid",
+      "ability": "Calme sous pression",
+      "flavor": "Dernière seconde, zéro panique."
+    },
+    "regulier_t4": {
+      "title": "Le Régulier",
+      "ability": "Constance totale",
+      "flavor": "Toujours là quand ça compte."
+    },
+    "golden_ticket": {
+      "title": "Golden Ticket",
+      "ability": "Échange verrouillé",
+      "flavor": "Tirage impossible, échange verrouillé."
+    },
+    "regle_maison": {
+      "title": "Règle Maison",
+      "ability": "Invente une règle",
+      "flavor": "L’arbitre, c’est toi maintenant."
+    },
+    "revanche_totale": {
+      "title": "Revanche Totale",
+      "ability": "Relance le duel",
+      "flavor": "Personne ne quitte la table."
+    },
+    "synergie_fratrie": {
+      "title": "Synergie Fratrie",
+      "ability": "Bonus à deux",
+      "flavor": "Double deck, double pression."
+    },
+    "seed_maitre": {
+      "title": "Seed Maître",
+      "ability": "Choisit le camp",
+      "flavor": "Le hasard a choisi ton camp."
+    }
+  },
+  "trade": {
+    "rules": {
+      "express_swap": {
+        "title": "Échange Express",
+        "text": "Échange une carte sans négocier."
+      },
+      "veto": {
+        "title": "Droit de Véto",
+        "text": "Annule l’échange du tour en cours."
+      },
+      "rematch_1v1": {
+        "title": "Revanche 1v1",
+        "text": "Défi immédiat : le gagnant choisit."
+      },
+      "wildcard_tax": {
+        "title": "Taxe Wildcard",
+        "text": "Montre ta meilleure carte en premier."
+      },
+      "force_scan": {
+        "title": "Scan Obligatoire",
+        "text": "Scanne le QR pour trancher le duel."
+      },
+      "sibling_token": {
+        "title": "Jeton Fratrie",
+        "text": "Double mise autorisée sur ce tour."
+      }
+    }
+  },
+  "stats": {
+    "ovr": "Note",
+    "rig": "Puissance",
+    "vel": "Vitesse",
+    "aura": "Charisme"
+  },
+  "modes": {
+    "balanced": "Aucun / Polyvalent",
+    "obby": "Parcours d’obstacles",
+    "arena": "Combats en arène",
+    "tycoon": "Construction et gestion"
+  },
+  "themes": {
+    "adventure": "Aventure",
+    "arcade": "Arcade",
+    "future": "Futur",
+    "nature": "Nature",
+    "sport": "Sport"
+  },
+  "models": {
+    "adventure-1": "Éclaireur",
+    "adventure-2": "Cartographe",
+    "adventure-3": "Grimpeur",
+    "adventure-4": "Pisteur",
+    "arcade-1": "Joystick",
+    "arcade-2": "Pixel",
+    "arcade-3": "Combo",
+    "arcade-4": "Bonus",
+    "future-1": "Pilote",
+    "future-2": "Navette",
+    "future-3": "Circuit",
+    "future-4": "Comète",
+    "nature-1": "Pousse",
+    "nature-2": "Fougère",
+    "nature-3": "Rivière",
+    "nature-4": "Sommet",
+    "sport-1": "Sprinteur",
+    "sport-2": "Capitaine",
+    "sport-3": "Gardien",
+    "sport-4": "Ailier"
+  }
+}

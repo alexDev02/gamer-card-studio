@@ -41,6 +41,7 @@ export async function checkout(req: Request, env: Env): Promise<Response> {
   const lang = spec.locale === "en-US" ? "en" : "fr";
   const session = await stripeClient(env).checkout.sessions.create({
     mode: "payment",
+    managed_payments: { enabled: false },
     line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: duo ? PRICES.duo : PRICES.solo,
       product_data: { name: duo ? "LootDeck Duo PDF" : "LootDeck PDF" } } }],
     success_url: `${env.PUBLIC_BASE_URL}/merci?session_id={CHECKOUT_SESSION_ID}&lang=${lang}`,

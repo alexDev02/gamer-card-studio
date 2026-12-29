@@ -22,7 +22,7 @@ export const worker = {
       if (error instanceof ApiError) {
         return json({ error: { code: error.code, message: error.message, fields: error.fields, requestId } }, error.status);
       }
-      console.error(requestId, error instanceof Error ? error.name : "unknown");
+      console.error(requestId, error instanceof Error ? error.stack ?? error.message : error);
       return json({ error: { code: "INTERNAL", message: "Erreur interne", fields: [], requestId } }, 500);
     }
   },

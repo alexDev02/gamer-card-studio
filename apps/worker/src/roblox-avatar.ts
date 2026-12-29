@@ -62,7 +62,9 @@ export async function fetchRobloxAvatar(pseudo: unknown, opts: { badges: boolean
       if (thumb?.state !== "Completed" || !thumb.imageUrl) return null;
       const image = new URL(thumb.imageUrl);
       if (image.protocol !== "https:" || !image.hostname.endsWith(".rbxcdn.com")) return null;
-      return { png: await readImage(await call(image.href, { redirect: "error" })), signals: { accountAgeYears, badgesCount } };
+      const imgRes = await call(image.href, { redirect: "manual" });
+if (imgRes.status >= 300 && imgRes.status < 400) return null;
+return { png: await readImage(imgRes), signals: { accountAgeYears, badgesCount } };
     }
     return null;
   } catch (error) {

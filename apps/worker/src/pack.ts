@@ -27,7 +27,7 @@ export async function preparePack(env: Env, body: Record<string, unknown>) {
   const draftKey = `draft:${result.sha256}`;
   await env.STATE.put(draftKey, JSON.stringify(spec), { expirationTtl: DRAFT_TTL });
   return {
-    spec, amount: price(env, spec.tier), name: `LootDeck pack ${spec.tier}`,
+    spec, amount: price(env, spec.tier), name: `Kids Play Pack pack ${spec.tier}`,
     metadata: {
       product: "pack", offer_tier: "v1_pdf", locale: spec.locale === "en" ? "en-US" : "fr-FR", deck_seed: spec.seed,
       deck_spec_sha256: result.sha256, draft_kv_key: draftKey, ...(avatarKey
@@ -36,9 +36,9 @@ export async function preparePack(env: Env, body: Record<string, unknown>) {
   };
 }
 
-export async function renderPackDraft(env: Env, draft: unknown, sha: string | undefined, avatarPng: Uint8Array | null): Promise<Uint8Array> {
+export async function renderPackDraft(env: Env, draft: unknown, sha: string | undefined, avatarPng: Uint8Array | null, bustPng: Uint8Array | null = null): Promise<Uint8Array> {
   const result = preflightPack(draft);
   if (!result.passed || result.sha256 !== sha) throw new PackRenderError("draft", null, "DRAFT_MISSING_OR_ALTERED");
-  return renderPack(draft as PackSpec, { landingUrl: `${env.PUBLIC_BASE_URL}/`, avatarPng });
+  return renderPack(draft as PackSpec, { landingUrl: `${env.PUBLIC_BASE_URL}/`, avatarPng, bustPng });
 }
 export const packCheckoutResponse = (url: string | null): Response => json({ url });

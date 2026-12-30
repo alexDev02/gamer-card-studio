@@ -4,6 +4,12 @@ import { fetchRobloxAvatar } from "./roblox-avatar";
 
 export const avatarEnabled = (env: Env): boolean => env.ROBLOX_AVATAR_ENABLED === "true" && env.APP_ENV !== "prod";
 const draftKey = (proof: string): string => `staging/avatar-drafts/${proof}.png`;
+export const bustKeyOf = (key: string): string => key.replace(/\.png$/, "-bust.png");
+const dataUrl = (png: Uint8Array): string => {
+  let binary = "";
+  for (const byte of png) binary += String.fromCharCode(byte);
+  return `data:image/png;base64,${btoa(binary)}`;
+};
 const proofFor = (env: Env, handle: string, bonus: number): Promise<string> =>
   sign(env, `avatar|${normalizePlayerRef(handle)}|${bonus}`);
 
@@ -26,9 +32,8 @@ export async function avatarPreview(req: Request, env: Env): Promise<Response> {
   const bonus = signalBonus(result.signals);
   const proof = await proofFor(env, handle, bonus);
   await env.ORDERS.put(draftKey(proof), result.png, { httpMetadata: { contentType: "image/png" } });
-  let binary = "";
-  for (const byte of result.png) binary += String.fromCharCode(byte);
-  return json({ found: true, bonus, proof, image: `data:image/png;base64,${btoa(binary)}` });
+  if (result.bust) await env.ORDERS.put(bustKeyOf(draftKey(proof)), result.bust, { httpMetadata: { contentType: "image/png" } });
+  return json({ found: true, bonus, proof, view: result.view, image: dataUrl(result.png), ...(result.bust ? { bust: dataUrl(result.bust) } : {}) });
 }
 
 /** Un bonus n'est accepté que s'il vient d'un aperçu signé par le serveur. */

@@ -195,12 +195,156 @@
   "parent": "Parents: about 30 min. Use round-tip scissors.",
   "power": "Power",
   "speed": "Speed",
-  "charisma": "Charisma",
   "score": "Rating",
   "dear": "Hi!",
   "to": "Address (made up)",
   "stamp": "Stamp",
   "notice": "Compatible with the avatar of the username entered.",
-  "preview": "PREVIEW"
+  "preview": "PREVIEW",
+  "brand": "KIDS PLAY PACK — ACTIVITY KIT",
+  "of": "for {u}",
+  "power_label": "Power-up",
+  "aura": "Aura",
+  "colour": "Colour the whole scene.",
+  "challenge": "Mini challenge",
+  "trackTitle": "My progress book & challenges",
+  "trackDesc": "Tick each page when it is done and note your scores. Goal: finish the whole book!",
+  "cols": [
+   "Done",
+   "Page / Activity",
+   "Challenge",
+   "Score"
+  ],
+  "coloring": "Colouring no. {n}",
+  "theme": "{t} theme",
+  "done": "Done:",
+  "postActivity": "Postcard for a friend",
+  "postChallenge": "Write a message + cut out: the only ping that is nice at break.",
+  "markActivity": "Bookmark",
+  "markChallenge": "Cut out + slip into a book: chapter guardian (never loses the plot).",
+  "bonusActivity": "Bonus: Cards & box (coming soon)",
+  "bonusChallenge": "Cut out and store your cards: tidy storage, aura intact.",
+  "missionTitle": "YOUR MISSION",
+  "missionText": "Complete {u}’s quest at your own pace over several days: colour the scenes, beat the little challenges, send your postcard and keep your bookmark. Goal: finish the whole book!",
+  "parentTitle": "PARENTS’ CORNER",
+  "parentLines": [
+   "Printing: A4, 100% (no scaling).",
+   "Pace: 2 pages a day on holidays, or weekends over 1 month.",
+   "Supplies: pens or pencils, round-tip scissors."
+  ],
+  "address": "Address:"
+ },
+ "accents": [
+  [
+   "because",
+   "becaus",
+   "becose"
+  ],
+  [
+   "friend",
+   "freind",
+   "frend"
+  ],
+  [
+   "house",
+   "hous",
+   "howse"
+  ],
+  [
+   "school",
+   "scool",
+   "shcool"
+  ],
+  [
+   "beautiful",
+   "beutiful",
+   "beautifull"
+  ],
+  [
+   "tomorrow",
+   "tommorow",
+   "tomorow"
+  ],
+  [
+   "library",
+   "libary",
+   "librery"
+  ],
+  [
+   "island",
+   "iland",
+   "ilsand"
+  ],
+  [
+   "people",
+   "peple",
+   "peopel"
+  ],
+  [
+   "night",
+   "nite",
+   "nigth"
+  ],
+  [
+   "answer",
+   "anser",
+   "answar"
+  ],
+  [
+   "garden",
+   "gardin",
+   "gardden"
+  ]
+ ],
+ "scenes": [
+  [
+   "The conductor’s colouring challenge",
+   "Lag-free brain speedrun.",
+   "math"
+  ],
+  [
+   "The pro gamer’s colouring challenge",
+   "The spelling final boss.",
+   "spelling"
+  ],
+  [
+   "The space explorer’s colouring challenge",
+   "Translation mission in orbit.",
+   "language"
+  ],
+  [
+   "The lightning builder’s colouring challenge",
+   "Count the blocks before the crash.",
+   "math"
+  ],
+  [
+   "The treasure hunter’s colouring challenge",
+   "Decode the treasure map without a mistake.",
+   "spelling"
+  ],
+  [
+   "The sprint champion’s colouring challenge",
+   "Word sprint, no offside.",
+   "language"
+  ],
+  [
+   "The mad scientist’s colouring challenge",
+   "Mix the numbers without blowing up.",
+   "math"
+  ]
+ ],
+ "themes": [
+  "Music",
+  "Gaming",
+  "Space",
+  "Building",
+  "Exploration",
+  "Sport / Speed",
+  "Science / Lab"
+ ],
+ "kinds": {
+  "math": "Mental maths",
+  "spelling": "Spelling",
+  "language": "French"
  }
 }

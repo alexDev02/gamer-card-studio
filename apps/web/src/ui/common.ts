@@ -26,7 +26,7 @@ export function mount(...content: Node[]): void {
   const other = new URLSearchParams(params);
   other.set("lang", lang === "fr" ? "en" : "fr");
   document.querySelector("#app")?.replaceChildren(
-    h("header", {}, h("a", { href: `/?lang=${lang}` }, "LootDeck"),
+    h("header", {}, h("a", { href: `/?lang=${lang}` }, "Kids Play Pack"),
       h("a", { href: `/merci?lang=${lang}` }, t.findPdf),
       h("a", { href: `?${other.toString()}` }, lang === "fr" ? "EN" : "FR")),
     h("main", {}, ...content),

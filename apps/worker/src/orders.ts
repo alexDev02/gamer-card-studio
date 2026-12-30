@@ -3,6 +3,7 @@ import Stripe from "stripe";
 import { ApiError, DAY, DRAFT_TTL, RETENTION_DAYS, signToken, TOKEN_TTL, type Env } from "./http";
 import pdfEn from "./locales/pdf.en.json";
 import pdfFr from "./locales/pdf.fr.json";
+import { bustKeyOf } from "./avatar";
 import { PackRenderError } from "@gcs/deck-core/pack";
 import { renderPackDraft } from "./pack";
 import { buildPdf } from "./pdf";
@@ -61,7 +62,9 @@ export async function fulfil(env: Env, session: Stripe.Checkout.Session): Promis
     stage = "render";
     let pdf: Uint8Array;
     if (state.product === "pack") {
-      pdf = await renderPackDraft(env, raw, meta["deck_spec_sha256"], photos[0] ?? null);
+      const bustFile = meta["avatar_0"] ? await env.ORDERS.get(bustKeyOf(meta["avatar_0"])) : null;
+      const bust = bustFile ? new Uint8Array(await new Response(bustFile.body).arrayBuffer()) : null;
+      pdf = await renderPackDraft(env, raw, meta["deck_spec_sha256"], photos[0] ?? null, bust);
     } else {
       const draft = deckSpecSchema.safeParse(raw);
       if (!draft.success || preflight(draft.data, { baseUrl: env.PUBLIC_BASE_URL }).computedSpecSha256 !== meta["deck_spec_sha256"]) {

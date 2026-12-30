@@ -7,7 +7,7 @@ import fr from "./fr.json";
 
 export const TIERS = ["starter", "full", "seasonal"] as const;
 export const SEASONS = ["standard", "holidays", "halloween", "christmas"] as const;
-export const PAGE_TYPES = ["cover", "coloring_games", "postcard", "bookmark", "answers",
+export const PAGE_TYPES = ["cover", "tracker", "coloring_games", "postcard", "bookmark", "answers",
   "coloring_cards", "color_cards", "notepad", "card_box"] as const; // les 4 derniers : Lot C
 export type Tier = (typeof TIERS)[number];
 export type Season = (typeof SEASONS)[number];
@@ -27,9 +27,9 @@ export function buildPersona(seed: string, username: string, locale: "fr" | "en"
   const t = packText(locale);
   const s = `${seed}:${username.trim().toLowerCase()}`;
   const stat = (k: string): number => 80 + roll(s, k, 16);
-  const stats = { power: stat("power"), speed: stat("speed"), charisma: stat("charisma") };
+  const stats = { power: stat("power"), speed: stat("speed"), aura: stat("aura") };
   // Décalage humoristique assumé : une statistique tombe très bas.
-  stats[pick(s, "flop", ["power", "speed", "charisma"] as const)] = 5 + roll(s, "low", 15);
+  stats[pick(s, "flop", ["power", "speed", "aura"] as const)] = 5 + roll(s, "low", 15);
   return {
     username: username.trim(), title: pick(s, "title", t.titles), overallScore: 70 + roll(s, "score", 30),
     powerName: pick(s, "powerName", t.powers), tagline: pick(s, "tagline", t.taglines), stats,
@@ -37,15 +37,15 @@ export function buildPersona(seed: string, username: string, locale: "fr" | "en"
 }
 
 export function packPages(tier: Tier, answers: boolean): PageType[] {
-  const games: PageType[] = Array(tier === "starter" ? 1 : tier === "full" ? 2 : 3).fill("coloring_games");
+  const games: PageType[] = Array(tier === "starter" ? 3 : 7).fill("coloring_games");
   const extra: PageType[] = tier === "starter" ? ["bookmark"] : ["postcard", "bookmark"];
-  return ["cover", ...games, ...extra, ...(answers ? (["answers"] as const) : [])];
+  return ["cover", "tracker", ...games, ...extra, ...(answers ? (["answers"] as const) : [])];
 }
 
 const stat = z.number().int().min(1).max(100);
 export const packSpecSchema = z.strictObject({
   packId: z.string().regex(/^pk_[0-9a-f]{16}$/),
-  schemaVersion: z.literal("pack-1"),
+  schemaVersion: z.literal("pack-2"),
   tier: z.enum(TIERS),
   season: z.enum(SEASONS),
   locale: z.enum(["fr", "en"]),
@@ -57,9 +57,9 @@ export const packSpecSchema = z.strictObject({
     .refine((a) => modelIds(a.themeId).includes(a.modelId), { message: "Modèle inconnu" }),
   persona: z.strictObject({
     username: z.string().trim().min(1).max(20), title: z.string(), overallScore: stat, powerName: z.string(),
-    tagline: z.string(), stats: z.strictObject({ power: stat, speed: stat, charisma: stat }),
+    tagline: z.string(), stats: z.strictObject({ power: stat, speed: stat, aura: stat }),
   }),
-  pages: z.array(z.enum(PAGE_TYPES)).min(1).max(12),
+  pages: z.array(z.enum(PAGE_TYPES)).min(1).max(16),
 });
 export type PackSpec = z.infer<typeof packSpecSchema>;
 export type Persona = PackSpec["persona"];
@@ -71,7 +71,7 @@ export interface PackInput {
 export function buildPack(i: PackInput): PackSpec {
   const { username, ...rest } = i;
   return {
-    packId: `pk_${sha256Hex(canonicalJson(i)).slice(0, 16)}`, schemaVersion: "pack-1", ...rest,
+    packId: `pk_${sha256Hex(canonicalJson(i)).slice(0, 16)}`, schemaVersion: "pack-2", ...rest,
     persona: buildPersona(i.seed, username, i.locale), pages: packPages(i.tier, i.answers),
   };
 }

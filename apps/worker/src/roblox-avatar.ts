@@ -3,7 +3,8 @@ import type { Signals } from "@gcs/deck-core";
 
 const TIMEOUT_MS = 2500;
 const MAX_BYTES = 1_000_000;
-export interface RobloxResult { readonly png: Uint8Array; readonly signals: Signals }
+export interface RobloxResult { readonly png: Uint8Array; readonly bust: Uint8Array | null; readonly view: View; readonly signals: Signals }
+type View = "avatar" | "avatar-bust" | "avatar-headshot";
 export const sanitizePseudo = (raw: unknown): string | null =>
   typeof raw === "string" && /^[A-Za-z0-9_]{3,20}$/.test(raw.trim()) ? raw.trim() : null;
 
@@ -35,10 +36,11 @@ async function readImage(res: Response): Promise<Uint8Array> {
   return bytes;
 }
 
-async function fetchView(view: "avatar" | "avatar-headshot", id: number): Promise<Uint8Array | null> {
-  const url = `https://thumbnails.roblox.com/v1/users/${view}?userIds=${id}&size=720x720&format=Png&isCircular=false`;
-  for (let attempt = 0; attempt <= 2; attempt++) {
-    if (attempt > 0) await new Promise((r) => setTimeout(r, 500));
+async function fetchView(view: View, id: number): Promise<Uint8Array> {
+  const size = view === "avatar-bust" ? "420x420" : "720x720";
+  const url = `https://thumbnails.roblox.com/v1/users/${view}?userIds=${id}&size=${size}&format=Png&isCircular=false`;
+  for (let attempt = 0; attempt <= (view === "avatar" ? 5 : 2); attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 600));
     const thumb = (await getJson<{ data?: { state?: string; imageUrl?: string }[] }>(url)).data?.[0];
     if (thumb?.state === "Pending") continue;
     if (thumb?.state !== "Completed" || !thumb.imageUrl) throw new Error(`state_${thumb?.state ?? "missing"}`);
@@ -70,15 +72,18 @@ export async function fetchRobloxAvatar(pseudo: unknown, opts: { badges: boolean
       const badges = await getJson<{ data?: unknown[] }>(`https://badges.roblox.com/v1/users/${id}/badges?limit=10`).catch(() => null);
       badgesCount = badges?.data?.length ?? 0;
     }
-    // Vue en pied d'abord ; le portrait reste le filet de sécurité.
-    for (const view of ["avatar", "avatar-headshot"] as const) {
-      const png = await fetchView(view, id as number).catch((error: unknown) => {
-        console.warn("avatar_view_failed", view, error instanceof Error ? error.message : "unknown");
-        return null;
-      });
-      if (png) return { png, signals: { accountAgeYears, badgesCount } };
-    }
-    return null;
+    const attempt = (view: View): Promise<Uint8Array | null> => fetchView(view, id as number).catch((error: unknown) => {
+      console.warn("avatar_view_failed", view, error instanceof Error ? error.message : "unknown");
+      return null;
+    });
+    const full = await attempt("avatar");
+    const bust = await attempt("avatar-bust");
+    // Le portrait n'est utilisé que si la vue en pied et le buste échouent tous les deux.
+    const png = full ?? bust ?? (await attempt("avatar-headshot"));
+    if (!png) return null;
+    const view: View = full ? "avatar" : bust ? "avatar-bust" : "avatar-headshot";
+    console.log("avatar_view_used", view);
+    return { png, bust, view, signals: { accountAgeYears, badgesCount } };
   } catch (error) {
     console.warn("avatar_fallback", error instanceof Error ? error.message : "unknown");
     return null;

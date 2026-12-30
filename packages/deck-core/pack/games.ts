@@ -23,17 +23,13 @@ export function makeGames(seed: string, page: number, level: 1 | 2 | 3, locale: 
     return level === 2 ? { question: `${a} × ${b}`, answer: String(a * b) } : { question: `${a} × ${b} + ${c}`, answer: String(a * b + c) };
   });
   return {
-    spelling: sample(s, "w", t.words, 4).map((choices) => {
+    // Page paire ou impaire de la même discipline : les mots ne se répètent pas.
+    spelling: sample(seed, "w", page === 3 ? t.accents : t.words, 6).slice(page > 4 ? 3 : 0, page > 4 ? 6 : 3).map((choices) => {
       const at = roll(s, `o${choices[0]}`, choices.length);
       const rotated = [...choices.slice(at), ...choices.slice(0, at)];
-      return { question: rotated.join("   /   "), answer: choices[0] ?? "" };
+      return { question: rotated.join(" / "), answer: choices[0] ?? "" };
     }),
-    math,
-    language: sample(s, "v", t.vocab, 4).map(([q, a]) => ({ question: q ?? "", answer: a ?? "" })),
+    math: math.slice(0, 3),
+    language: sample(seed, "v", t.vocab, 6).slice(page > 4 ? 3 : 0, page > 4 ? 6 : 3).map(([q, a]) => ({ question: q ?? "", answer: a ?? "" })),
   };
 }
-/** Décalage par page : deux planches n'ont jamais la même mission. */
-export const missionFor = (seed: string, page: number, locale: "fr" | "en"): string => {
-  const list = packText(locale).missions;
-  return list[(roll(seed, "mission", list.length) + page) % list.length] ?? "";
-};

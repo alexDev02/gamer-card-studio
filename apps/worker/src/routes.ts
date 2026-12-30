@@ -46,7 +46,7 @@ export async function checkout(req: Request, env: Env): Promise<Response> {
     mode: "payment",
     managed_payments: { enabled: false },
     line_items: [{ quantity: 1, price_data: { currency: "eur", unit_amount: duo ? PRICES.duo : PRICES.solo,
-      product_data: { name: duo ? "LootDeck Duo PDF" : "LootDeck PDF" } } }],
+      product_data: { name: duo ? "Kids Play Pack Duo PDF" : "Kids Play Pack PDF" } } }],
     success_url: `${env.PUBLIC_BASE_URL}/merci?session_id={CHECKOUT_SESSION_ID}&lang=${lang}`,
     cancel_url: `${env.PUBLIC_BASE_URL}/decks/studio-a?lang=${lang}`,
     ...(optin ? { customer_email: email as string } : {}),
@@ -167,7 +167,7 @@ export async function downloadPdf(req: Request, env: Env): Promise<Response> {
   const file = await env.ORDERS.get(pdfKey(id));
   if (!file) throw new ApiError(404, "NOT_FOUND", "Fichier indisponible");
   return new Response(file.body, { headers: { "Content-Type": "application/pdf", "Cache-Control": "private, no-store",
-    "Content-Disposition": 'attachment; filename="lootdeck.pdf"', "Referrer-Policy": "no-referrer" } });
+    "Content-Disposition": 'attachment; filename="kids-play-pack.pdf"', "Referrer-Policy": "no-referrer" } });
 }
 
 export async function resendLink(req: Request, env: Env): Promise<Response> {

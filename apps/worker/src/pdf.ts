@@ -91,7 +91,7 @@ export async function buildPdf(spec: DeckSpec, _baseUrl: string, photos: readonl
         const at = frame(page, cell, tierColors(card.rarity));
         if (side === "back") {
           qr(page, card.qrTarget, at({ ...CARD_BOXES.art, x: 14 }).x, at(CARD_BOXES.art).y, 35.5);
-          write(page, bold, "LootDeck", at(CARD_BOXES.title), 12);
+          write(page, bold, "Kids Play Pack", at(CARD_BOXES.title), 12);
           write(page, font, game.legal.independentDisclaimer, at(CARD_BOXES.flavor), 6);
           return;
         }
@@ -120,7 +120,7 @@ export async function buildPdf(spec: DeckSpec, _baseUrl: string, photos: readonl
   write(boxPage, bold, txt.box, { x: 20, y: 20, width: 170, height: 10 }, 16);
   for (const p of layoutFoldingBox().panels) {
     box(boxPage, p, undefined, INK);
-    if (p.id === "front" || p.id === "back") write(boxPage, bold, `LootDeck · ${spec.primary.handle}`, { ...p, x: p.x + 4, y: p.y + 40, width: p.width - 8 }, 11);
+    if (p.id === "front" || p.id === "back") write(boxPage, bold, `Kids Play Pack · ${spec.primary.handle}`, { ...p, x: p.x + 4, y: p.y + 40, width: p.width - 8 }, 11);
   }
 
   const trade = newPage();

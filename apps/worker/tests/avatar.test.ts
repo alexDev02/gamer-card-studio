@@ -29,11 +29,17 @@ describe("module avatar", () => {
   it("vue en pied indisponible : reprend le portrait", async () => {
     const spy = mock();
     const normal = spy.getMockImplementation() as (u: string) => Promise<Response>;
-    spy.mockImplementation(async (u: string) => u.includes("/users/avatar?") ? Response.json({ data: [{ state: "Blocked" }] }) : normal(u));
+    spy.mockImplementation(async (u: string) => u.includes("/users/avatar?") || u.includes("/users/avatar-bust?") ? Response.json({ data: [{ state: "Blocked" }] }) : normal(u));
     expect((await fetchRobloxAvatar("Alex_1", { badges: false }))?.png).toEqual(PNG);
   });
-  it.each([{ status: 404 }, { status: 429 }, { status: 503 }, { pending: 6 }, { type: "text/html" }, { size: 1_000_001 }])(
-    "repli sur %o", async (o) => { mock(o); expect(await fetchRobloxAvatar("Alex_1", { badges: false })).toBeNull(); });
+  it("priorité à la vue en pied, buste en complément", async () => {
+    mock();
+    const r = await fetchRobloxAvatar("Alex_1", { badges: false });
+    expect(r?.view).toBe("avatar");
+    expect(r?.bust).toEqual(PNG);
+  });
+  it.each([{ status: 404 }, { status: 429 }, { status: 503 }, { pending: 40 }, { type: "text/html" }, { size: 1_000_001 }])(
+    "repli sur %o", async (o) => { mock(o); expect(await fetchRobloxAvatar("Alex_1", { badges: false })).toBeNull(); }, 20000);
   it("drapeau faux ou production : zéro appel", async () => {
     const spy = mock();
     const STATE = { get: async () => null, put: async () => undefined };

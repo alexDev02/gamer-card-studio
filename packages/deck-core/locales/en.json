@@ -120,7 +120,7 @@
     "ovr": "Rating",
     "rig": "Power",
     "vel": "Speed",
-    "aura": "Charisma"
+    "aura": "Aura"
   },
   "modes": {
     "balanced": "None / All-round",

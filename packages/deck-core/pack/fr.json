@@ -195,12 +195,156 @@
   "parent": "Parent : environ 30 min. Ciseaux à bouts ronds.",
   "power": "Puissance",
   "speed": "Vitesse",
-  "charisma": "Charisme",
   "score": "Note",
   "dear": "Salut !",
   "to": "Adresse (inventée)",
   "stamp": "Timbre",
   "notice": "Compatible avec l’avatar du pseudo renseigné.",
-  "preview": "APERÇU"
+  "preview": "APERÇU",
+  "brand": "KIDS PLAY PACK — KIT D’ACTIVITÉS",
+  "of": "de {u}",
+  "power_label": "Pouvoir",
+  "aura": "Aura",
+  "colour": "Colorie toute la scène.",
+  "challenge": "Mini-défi",
+  "trackTitle": "Mon carnet de suivi & mes défis",
+  "trackDesc": "Coche chaque page dès que tu l’as terminée et note tes réussites. Objectif : compléter tout le cahier !",
+  "cols": [
+   "Fait",
+   "Page / Activité",
+   "Défi inclus",
+   "Score / Note"
+  ],
+  "coloring": "Coloriage n°{n}",
+  "theme": "Thème {t}",
+  "done": "Fait :",
+  "postActivity": "Carte postale pour un(e) ami(e)",
+  "postChallenge": "Écrire un message + découper : Le seul ping qui fait plaisir en récré.",
+  "markActivity": "Marque-page",
+  "markChallenge": "Découper + glisser dans un livre : Gardien de chapitre (ne perd pas le fil).",
+  "bonusActivity": "Bonus : Cartes & boîte (bientôt)",
+  "bonusChallenge": "Découper & ranger ses cartes : Stockage propre, aura intacte.",
+  "missionTitle": "TA MISSION",
+  "missionText": "Accomplis la quête de {u} à ton rythme sur plusieurs jours : colorie les scènes, réussis les petits défis, envoie ta carte postale et garde ton marque-page. Objectif : terminer tout le cahier !",
+  "parentTitle": "COIN PARENT",
+  "parentLines": [
+   "Impression : A4, 100 % (sans ajustement).",
+   "Rythme : 2 pages par jour en vacances, ou le week-end sur 1 mois.",
+   "Matériel : feutres ou crayons, ciseaux à bouts ronds."
+  ],
+  "address": "Adresse :"
+ },
+ "accents": [
+  [
+   "élève",
+   "éléve",
+   "elève"
+  ],
+  [
+   "forêt",
+   "foret",
+   "forét"
+  ],
+  [
+   "très",
+   "trés",
+   "tres"
+  ],
+  [
+   "été",
+   "éte",
+   "étè"
+  ],
+  [
+   "même",
+   "méme",
+   "mème"
+  ],
+  [
+   "déjà",
+   "deja",
+   "déja"
+  ],
+  [
+   "après",
+   "aprés",
+   "apres"
+  ],
+  [
+   "fenêtre",
+   "fenétre",
+   "fenètre"
+  ],
+  [
+   "boîte",
+   "boite",
+   "boîtte"
+  ],
+  [
+   "où est-il",
+   "ou est-il",
+   "oû est-il"
+  ],
+  [
+   "collège",
+   "collége",
+   "colège"
+  ],
+  [
+   "bientôt",
+   "bientot",
+   "bientòt"
+  ]
+ ],
+ "scenes": [
+  [
+   "Défi coloriage du chef d’orchestre",
+   "Speedrun de neurones sans lag.",
+   "math"
+  ],
+  [
+   "Défi coloriage du pro gamer",
+   "Le boss final des accents.",
+   "spelling"
+  ],
+  [
+   "Défi coloriage de l’explorateur spatial",
+   "Mission traduction en orbite.",
+   "language"
+  ],
+  [
+   "Défi coloriage de l’architecte éclair",
+   "Compte les blocs avant le crash.",
+   "math"
+  ],
+  [
+   "Défi coloriage du chasseur de trésors",
+   "Déchiffre la carte au trésor sans faute.",
+   "spelling"
+  ],
+  [
+   "Défi coloriage du champion du sprint",
+   "Sprint lexical, zéro hors-jeu.",
+   "language"
+  ],
+  [
+   "Défi coloriage du savant fou",
+   "Mélange les chiffres sans tout faire sauter.",
+   "math"
+  ]
+ ],
+ "themes": [
+  "Musique",
+  "Gaming",
+  "Espace",
+  "Construction",
+  "Exploration",
+  "Sport / Vitesse",
+  "Science / Labo"
+ ],
+ "kinds": {
+  "math": "Calcul mental",
+  "spelling": "Orthographe",
+  "language": "Anglais"
  }
 }

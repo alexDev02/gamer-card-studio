@@ -111,3 +111,9 @@ Termine par : fichiers modifiés, hypothèses, points à valider.
 - Contrat `PackSpec` (`pack-1`) ; les brouillons `DeckSpec` restent générables.
 - [P] Prix : Découverte 4,90 €, Complet 8,90 €, Saison 10,90 € (`PRICE_*_CENTS`).
 - Avatar Roblox : staging uniquement tant qu'aucune licence écrite n'est obtenue.
+
+## Kids Play Pack V3 (voir cahier-kids-play-pack-v3.docx)
+- Marque : Kids Play Pack. « Charisme » devient « Aura ». `PackSpec` passe en `pack-2`.
+- Couverture seule, carnet de suivi en page 2, 7 coloriages avec 1 mini-défi chacun, carte postale, marque-page.
+- [P] Découverte : couverture, suivi, 3 coloriages, marque-page. Cartes et boîte : « bientôt » (Lot C).
+- Décors originaux : aucun visuel tiers ni logo de marque.

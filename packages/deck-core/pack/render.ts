@@ -3,19 +3,20 @@ import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFImage, 
 import qrcode from "qrcode-generator";
 import { avatarShapes } from "../catalog";
 import { toLineArt } from "./lineart";
-import { makeGames, missionFor } from "./games";
+import { makeGames, type Games } from "./games";
+import { drawScene, THEMES } from "./scenes";
 import { packText, type PackSpec, type PageType } from "./spec";
 
 export class PackRenderError extends Error {
   constructor(readonly stage: string, readonly failedPage: number | null, readonly errorCode: string) { super(errorCode); }
 }
-export interface RenderOptions { readonly landingUrl: string; readonly avatarPng?: Uint8Array | null; readonly preview?: boolean }
+export interface RenderOptions { readonly landingUrl: string; readonly avatarPng?: Uint8Array | null; readonly bustPng?: Uint8Array | null; readonly preview?: boolean }
 
 const pt = (mm: number): number => (mm * 72) / 25.4;
 const BLACK = rgb(0, 0, 0);
 const hex = (v: string) => { const n = Number.parseInt(v.slice(1), 16); return rgb((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
 
-interface Ctx { spec: PackSpec; page: PDFPage; font: PDFFont; bold: PDFFont; photo: PDFImage | null; line: PDFImage | null; url: string; index: number }
+interface Ctx { spec: PackSpec; page: PDFPage; font: PDFFont; bold: PDFFont; photo: PDFImage | null; line: PDFImage | null; bust: PDFImage | null; url: string; index: number }
 
 function text(c: Ctx, value: string, x: number, y: number, size = 11, maxW = 186, bold = false): void {
   const font = bold ? c.bold : c.font;
@@ -31,9 +32,14 @@ const path = (c: Ctx, d: string, x: number, y: number, scale = 1): void =>
   c.page.drawSvgPath(d, { x: pt(x), y: pt(297 - y), scale: pt(1) * scale, borderColor: BLACK, borderWidth: 1.2 / (pt(1) * scale) });
 
 /** `color` faux = version à colorier. */
-function avatar(c: Ctx, x: number, y: number, size: number, color: boolean): void {
-  const img = color ? c.photo : c.line;
-  if (img) { c.page.drawImage(img, { x: pt(x), y: pt(297 - y - size), width: pt(size), height: pt(size) }); return; }
+function avatar(c: Ctx, x: number, y: number, size: number, color: boolean, bust = false): void {
+  const img = color ? (bust ? c.bust ?? c.photo : c.photo) : c.line;
+  if (img) {
+    // Ajustement « contain » : jamais de recadrage.
+    const k = Math.min(pt(size) / img.width, pt(size) / img.height), w = img.width * k, h = img.height * k;
+    c.page.drawImage(img, { x: pt(x) + (pt(size) - w) / 2, y: pt(297 - y - size), width: w, height: h });
+    return;
+  }
   for (const s of avatarShapes(c.spec.avatar.themeId, c.spec.avatar.modelId)) {
     c.page.drawSvgPath(s.d, { x: pt(x), y: pt(297 - y), scale: pt(size) / 100,
       color: color ? hex(s.fill) : rgb(1, 1, 1), borderColor: BLACK, borderWidth: color ? 0 : 100 / pt(size) });
@@ -48,112 +54,146 @@ function qr(c: Ctx, x: number, y: number, size: number): void {
     if (code.isDark(r, k)) c.page.drawRectangle({ x: pt(x + k * m), y: pt(297 - y - (r + 1) * m), width: pt(m), height: pt(m), color: BLACK });
   }
 }
-function header(c: Ctx, title: string, desc: string, steps: readonly string[]): void {
-  const t = packText(c.spec.locale);
-  text(c, title, 12, 18, 22, 130, true);
-  text(c, desc, 12, 25, 11, 130);
-  rect(c, 146, 9, 52, 27);
-  text(c, t.ui.how, 149, 15, 10, 46, true);
-  steps.forEach((s, i) => text(c, `${i + 1}. ${s}`, 149, 21 + i * 5, 8.5, 47));
-}
 function footer(c: Ctx): void {
-  text(c, `LootDeck · ${packText(c.spec.locale).ui.notice}`, 12, 287, 8, 150);
-  qr(c, 182, 270, 16);
+  text(c, `Kids Play Pack · ${packText(c.spec.locale).ui.notice}`, 12, 287, 8, 150);
+  qr(c, 183, 279, 15);
 }
 
-/** Décors au trait, à colorier. */
-function scenery(c: Ctx, top: number): void {
-  const s = c.spec.season;
-  path(c, "M0 30 Q30 5 60 30 T120 30 T186 25", 12, top);
-  if (s === "halloween") for (const x of [30, 160]) { path(c, "M0 10 A10 9 0 1 0 20 10 A10 9 0 1 0 0 10 Z M6 6 L9 10 H3 Z M14 6 L17 10 H11 Z M4 14 L10 17 L16 14", x, top); }
-  else if (s === "christmas") for (const x of [30, 160]) path(c, "M10 0 L18 12 H13 L21 22 H-1 L7 12 H2 Z M8 22 V28 H12 V22", x, top);
-  else if (s === "holidays") { path(c, "M0 8 A8 8 0 1 0 16 8 A8 8 0 1 0 0 8 Z", 30, top); path(c, "M0 22 L12 0 L24 22 Z M12 0 V26", 155, top); }
-  else for (const x of [30, 160]) path(c, "M10 0 L13 7 L20 8 L15 13 L16 20 L10 16 L4 20 L5 13 L0 8 L7 7 Z", x, top);
+/** Texte sur plusieurs lignes ; renvoie l'ordonnée suivante. */
+function para(c: Ctx, value: string, x: number, y: number, width: number, size: number, bold = false): number {
+  const font = bold ? c.bold : c.font;
+  let line = "";
+  for (const word of value.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && font.widthOfTextAtSize(next, size) > pt(width)) { text(c, line, x, y, size, width, bold); y += size * 0.45; line = word; }
+    else line = next;
+  }
+  text(c, line, x, y, size, width, bold);
+  return y + size * 0.45;
 }
+const sceneIndex = (c: Ctx, index: number): number => c.spec.pages.slice(0, index).filter((p) => p === "coloring_games").length;
+const gamesFor = (c: Ctx, index: number): Games => makeGames(c.spec.seed, index, c.spec.level, c.spec.locale);
 
 const PAGES: Partial<Record<PageType, (c: Ctx) => void>> = {
   cover(c) {
-    const t = packText(c.spec.locale).ui, p = c.spec.persona, color = c.spec.inkMode === "color";
-    header(c, t.coverTitle.replace("{u}", p.username), t.coverDesc, t.stepsCover);
-    rect(c, 12, 44, 82, 82);
-    avatar(c, 13, 45, 80, color);
-    text(c, p.title, 102, 52, 18, 96, true);
-    text(c, `${t.score} ${p.overallScore}`, 102, 62, 14, 96, true);
-    text(c, p.powerName, 102, 74, 13, 96, true);
-    text(c, p.tagline, 102, 81, 11, 96);
-    [[t.power, p.stats.power], [t.speed, p.stats.speed], [t.charisma, p.stats.charisma]].forEach(([k, v], i) => text(c, `${k} : ${v}`, 102, 94 + i * 8, 13, 96));
-    text(c, t.toc, 12, 142, 13, 90, true);
-    c.spec.pages.slice(1).forEach((type, i) => {
-      const label = { coloring_games: t.games, postcard: t.post, bookmark: t.mark, answers: t.answers }[type as string] ?? type;
-      rect(c, 12, 147 + i * 8, 4, 4);
-      text(c, `${label} (p. ${i + 2})`, 19, 151 + i * 8, 11, 80);
+    const t = packText(c.spec.locale).ui, p = c.spec.persona;
+    text(c, t.brand, 12, 20, 20, 186, true);
+    text(c, t.of.replace("{u}", p.username), 12, 31, 26, 186, true);
+    rect(c, 35, 38, 140, 140);
+    avatar(c, 36, 39, 138, c.spec.inkMode === "color");
+    rect(c, 12, 185, 186, 62);
+    text(c, `${p.title.toUpperCase()} · ${t.score.toUpperCase()} ${p.overallScore}`, 17, 195, 17, 176, true);
+    text(c, `${t.power_label} : ${p.powerName} — « ${p.tagline} »`, 17, 204, 12, 176);
+    [[t.power, p.stats.power], [t.speed, p.stats.speed], [t.aura, p.stats.aura]].forEach(([k, v], i) => {
+      const x = 17 + i * 60;
+      rect(c, x, 210, 56, 31);
+      text(c, String(k).toUpperCase(), x + 4, 218, 11, 48);
+      text(c, String(v), x + 4, 235, 30, 48, true);
     });
-    [t.name, t.date, t.mission].forEach((label, i) => text(c, `${label} : ________________`, 102, 142 + i * 10, 11, 96));
-    text(c, `${t.edition} :`, 102, 175, 11, 30, true);
-    t.editions.forEach((e, i) => { rect(c, 102 + i * 24, 179, 4, 4); text(c, e, 107 + i * 24, 183, 9, 18); });
-    rect(c, 12, 212, 90, 24);
-    text(c, t.day, 16, 219, 12, 82, true);
-    text(c, missionFor(c.spec.seed, 0, c.spec.locale), 16, 228, 11, 82);
-    rect(c, 108, 212, 90, 24);
-    text(c, `${t.count} : ____`, 112, 226, 13, 82);
-    text(c, t.parent, 12, 250, 10, 186);
+    text(c, `${t.name} : ______________________      ${t.date} : ______________`, 12, 258, 12, 186);
+    text(c, `${t.edition} :`, 12, 270, 12, 25, true);
+    const season = ["standard", "holidays", "halloween", "christmas"].indexOf(c.spec.season);
+    t.editions.forEach((e, i) => {
+      const x = 38 + i * 40;
+      rect(c, x, 266, 4.5, 4.5);
+      if (i === season) path(c, "M0 2L2 4L5 0", x, 266.4);
+      text(c, e, x + 6.5, 270, 11, 30);
+    });
+    footer(c);
+  },
+  tracker(c) {
+    const t = packText(c.spec.locale), u = t.ui;
+    text(c, u.trackTitle, 12, 19, 20, 186, true);
+    para(c, u.trackDesc, 12, 27, 186, 10);
+    const rows: [string, string, string][] = [];
+    c.spec.pages.forEach((type, index) => {
+      if (type !== "coloring_games") return;
+      const n = sceneIndex(c, index), [, joke, kind] = t.scenes[n] ?? ["", "", "math"];
+      rows.push([`Page ${index + 1} — ${u.coloring.replace("{n}", String(n + 1))} (${u.theme.replace("{t}", t.themes[n] ?? "")})`,
+        `${t.kinds[kind as "math"]} : ${joke}`, "____ / 3"]);
+    });
+    for (const [type, label, challenge] of [["postcard", u.postActivity, u.postChallenge], ["bookmark", u.markActivity, u.markChallenge]] as const) {
+      const at = c.spec.pages.indexOf(type);
+      if (at >= 0) rows.push([`Page ${at + 1} — ${label}`, challenge, `${u.done} [  ]`]);
+    }
+    if (c.spec.tier !== "starter") rows.push([u.bonusActivity, u.bonusChallenge, "___ / ___"]);
+    const X = [12, 24, 92, 170];
+    u.cols.forEach((h, i) => text(c, h, (X[i] ?? 0) + 1, 41, 9.5, 60, true));
+    rows.forEach(([activity, challenge, score], i) => {
+      const y = 44 + i * 16;
+      rect(c, 12, y, 186, 16);
+      rect(c, 15.5, y + 5.5, 5, 5);
+      para(c, activity, 25, y + 6.5, 64, 9, true);
+      para(c, challenge, 93, y + 6.5, 74, 9);
+      text(c, score, 172, y + 10, 10, 24);
+    });
+    const top = 215;
+    rect(c, 12, top, 91, 55);
+    rect(c, 107, top, 91, 55);
+    text(c, u.missionTitle, 17, top + 9, 13, 80, true);
+    para(c, u.missionText.replace("{u}", c.spec.persona.username), 17, top + 17, 82, 10);
+    text(c, u.parentTitle, 112, top + 9, 13, 80, true);
+    u.parentLines.reduce((y, line) => para(c, `• ${line}`, 112, y, 82, 10) + 1, top + 17);
     footer(c);
   },
   coloring_games(c) {
-    const t = packText(c.spec.locale).ui;
-    const g = makeGames(c.spec.seed, c.index, c.spec.level, c.spec.locale);
-    header(c, t.games, t.gamesDesc, t.stepsGames);
-    text(c, missionFor(c.spec.seed, c.index, c.spec.locale), 12, 46, 14, 186, true);
-    text(c, t.spell, 12, 58, 12, 186, true);
-    g.spelling.forEach((e, i) => text(c, `${i + 1}.  ${e.question}`, 16, 67 + i * 9, 13, 120));
-    text(c, t.math, 12, 110, 12, 186, true);
-    g.math.forEach((e, i) => text(c, `${e.question} = ____`, 16 + (i % 2) * 70, 120 + Math.floor(i / 2) * 11, 14, 60));
-    text(c, t.lang, 12, 160, 12, 186, true);
-    g.language.forEach((e, i) => text(c, `${e.question} : ______________`, 16, 170 + i * 10, 13, 120));
-    avatar(c, 132, 150 + (c.index % 2) * 8, 66, false);
-    scenery(c, 228);
+    const t = packText(c.spec.locale), u = t.ui;
+    const n = sceneIndex(c, c.index), [title, joke, kind] = t.scenes[n] ?? ["", "", "math"];
+    para(c, title ?? "", 12, 20, 100, 17, true);
+    para(c, `${joke} · ${u.colour}`, 12, 37, 100, 10);
+    rect(c, 118, 8, 80, 39);
+    text(c, `${u.challenge} : ${t.kinds[kind as "math"]}`, 122, 15, 10.5, 72, true);
+    gamesFor(c, c.index)[kind as keyof Games].forEach((e, i) => {
+      const q = kind === "math" ? `${e.question} = ____` : kind === "language" ? `${e.question} : ____________` : e.question;
+      text(c, `${i + 1}.  ${q}`, 122, 24 + i * 8, 11.5, 72);
+    });
+    drawScene(c.page, THEMES[n] ?? "music", c.spec.season);
+    avatar(c, 42, 126, 126, false);
     footer(c);
   },
   postcard(c) {
-    const t = packText(c.spec.locale).ui, color = c.spec.inkMode === "color";
-    header(c, t.post, t.postDesc, t.stepsPost);
-    rect(c, 31, 50, 148, 105, true);
-    avatar(c, 38, 58, 68, color);
-    text(c, c.spec.persona.title, 38, 136, 14, 68, true);
-    text(c, `${t.score} ${c.spec.persona.overallScore}`, 38, 144, 11, 68);
-    rect(c, 148, 56, 24, 28);
-    text(c, t.stamp, 153, 72, 9, 18);
-    text(c, t.dear, 112, 96, 13, 60, true);
-    [106, 116, 126].forEach((y) => path(c, "M0 0 H60", 112, y));
-    text(c, t.to, 112, 138, 9, 60);
-    [146, 151].forEach((y) => path(c, "M0 0 H60", 112, y));
-    scenery(c, 190);
+    const t = packText(c.spec.locale).ui, p = c.spec.persona;
+    text(c, t.post, 12, 20, 22, 186, true);
+    para(c, t.stepsPost.join(" "), 12, 29, 186, 10);
+    rect(c, 20, 42, 170, 125, true);
+    avatar(c, 24, 48, 82, c.spec.inkMode === "color", true);
+    text(c, `${p.title} · ${t.score} ${p.overallScore}`, 25, 140, 11, 80, true);
+    text(c, p.username, 25, 148, 12, 80);
+    rect(c, 164, 48, 20, 24);
+    text(c, t.stamp, 167, 61, 9, 15);
+    text(c, t.dear, 112, 66, 14, 45, true);
+    [78, 87, 96].forEach((y) => path(c, "M0 0H72", 112, y));
+    text(c, t.address, 112, 108, 10, 60);
+    [116, 125, 134].forEach((y) => path(c, "M0 0H72", 112, y));
+    text(c, "Kids Play Pack", 112, 157, 11, 45, true);
+    qr(c, 170, 148, 14);
     footer(c);
   },
   bookmark(c) {
     const t = packText(c.spec.locale).ui, p = c.spec.persona;
-    header(c, t.mark, t.markDesc, t.stepsMark);
-    rect(c, 80, 44, 50, 200, true);
-    avatar(c, 83, 50, 44, c.spec.inkMode === "color");
-    text(c, p.username, 85, 108, 14, 40, true);
-    text(c, p.title, 85, 118, 11, 40, true);
-    text(c, `${t.score} ${p.overallScore}`, 85, 126, 11, 40);
-    const words = p.tagline.split(" "), half = Math.ceil(words.length / 2);
-    [words.slice(0, half), words.slice(half)].forEach((l, i) => text(c, l.join(" "), 85, 140 + i * 7, 10, 40));
-    path(c, "M10 0 L13 7 L20 8 L15 13 L16 20 L10 16 L4 20 L5 13 L0 8 L7 7 Z", 95, 170);
-    qr(c, 97, 218, 16);
+    text(c, t.mark, 12, 20, 22, 186, true);
+    para(c, t.stepsMark.join(" "), 12, 29, 186, 10);
+    rect(c, 74, 40, 62, 232, true);
+    avatar(c, 77, 44, 56, c.spec.inkMode === "color", true);
+    text(c, p.username, 79, 112, 16, 52, true);
+    let y = para(c, `${p.title} · ${t.score} ${p.overallScore}`, 79, 122, 52, 11, true);
+    y = para(c, `« ${p.tagline} »`, 79, y + 4, 52, 11);
+    [[t.power, p.stats.power], [t.speed, p.stats.speed], [t.aura, p.stats.aura]].forEach(([k, v], i) => text(c, `${k} ${v}`, 79, y + 8 + i * 8, 12, 52, true));
+    for (const x of [88, 105, 122]) path(c, "M0 -6L2 -2L6 -2L3 1L4 5L0 3L-4 5L-3 1L-6 -2L-2 -2Z", x, 222);
+    qr(c, 97, 238, 16);
+    text(c, "Kids Play Pack", 90, 264, 10, 40, true);
     footer(c);
   },
   answers(c) {
-    const t = packText(c.spec.locale).ui;
-    text(c, t.answers, 12, 18, 22, 186, true);
+    const t = packText(c.spec.locale);
+    text(c, t.ui.answers, 12, 20, 22, 186, true);
     let y = 34;
     c.spec.pages.forEach((type, index) => {
       if (type !== "coloring_games") return;
-      const g = makeGames(c.spec.seed, index, c.spec.level, c.spec.locale);
-      text(c, `${t.games} (p. ${index + 1})`, 12, y, 13, 186, true);
-      [g.spelling, g.math, g.language].forEach((list, i) => text(c, list.map((e) => e.answer).join("  ·  "), 16, y + 8 + i * 8, 11, 180));
-      y += 38;
+      const n = sceneIndex(c, index), kind = (t.scenes[n]?.[2] ?? "math") as keyof Games;
+      text(c, `Page ${index + 1} — ${t.themes[n]}`, 12, y, 12, 186, true);
+      text(c, gamesFor(c, index)[kind].map((e, i) => `${i + 1}. ${e.answer}`).join("     "), 16, y + 8, 11, 180);
+      y += 22;
     });
     footer(c);
   },
@@ -169,21 +209,23 @@ export async function renderPack(spec: PackSpec, options: RenderOptions): Promis
     const bold = await doc.embedFont(StandardFonts.HelveticaBold);
     stage = "avatar";
     let photo: PDFImage | null = null, line: PDFImage | null = null;
+    let bust: PDFImage | null = null;
+    if (spec.avatar.source === "roblox" && options.bustPng) bust = await doc.embedPng(options.bustPng);
     if (spec.avatar.source === "roblox" && options.avatarPng) {
       photo = await doc.embedPng(options.avatarPng);
       stage = "lineart";
       line = await doc.embedPng(toLineArt(options.avatarPng));
     }
     const all = spec.pages.map((type, index) => ({ type, index }));
-    // Aperçu : page de garde, une page de jeux et le marque-page seulement.
-    const shown = options.preview ? all.filter((p, i) => ["cover", "coloring_games", "bookmark"].includes(p.type) && all.findIndex((q) => q.type === p.type) === i) : all;
+    // Aperçu : couverture, carnet, un coloriage et le marque-page.
+    const shown = options.preview ? all.filter((p, i) => ["cover", "tracker", "coloring_games", "bookmark"].includes(p.type) && all.findIndex((q) => q.type === p.type) === i) : all;
     for (const { type, index } of shown) {
       stage = `page:${type}`;
       failedPage = index + 1;
       const draw = PAGES[type];
       if (!draw) throw new PackRenderError(stage, failedPage, "PAGE_NOT_AVAILABLE");
       const page = doc.addPage([pt(210), pt(297)]);
-      draw({ spec, page, font, bold, photo, line, url: options.landingUrl, index });
+      draw({ spec, page, font, bold, photo, line, bust, url: options.landingUrl, index });
       if (options.preview) page.drawText(packText(spec.locale).ui.preview, { x: pt(40), y: pt(70), size: 90, font: bold, color: BLACK, opacity: 0.12, rotate: degrees(45) });
     }
     stage = "save";

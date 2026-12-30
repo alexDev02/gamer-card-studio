@@ -36,10 +36,11 @@ async function search(): Promise<void> {
   try {
     const res = await fetch("/api/avatar-preview", { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ pseudo, avatarRightsCertified: true, rightsTextVersion: RIGHTS_VERSION, turnstileToken: token() }) });
-    const data = (await res.json()) as { found?: boolean; bonus?: number; proof?: string; image?: string };
+    const data = (await res.json()) as { found?: boolean; bonus?: number; proof?: string; image?: string; bust?: string };
     if (pseudo !== handle.value.trim() || !rights.checked) return;
     if (data.found && data.image?.startsWith("data:image/png;base64,")) {
       Object.assign(block.choice, { source: "roblox", bonus: data.bonus ?? 0, proof: data.proof ?? "", image: data.image });
+      bustImage = data.bust?.startsWith("data:image/png;base64,") ? data.bust : "";
       status.textContent = t.mine;
     } else { block.openGallery(); status.textContent = t.none; }
   } catch { block.openGallery(); status.textContent = t.none; }
@@ -55,6 +56,8 @@ function spec(): PackSpec {
 }
 
 let previewUrl = "";
+let bustImage = "";
+const bytesOf = async (url: string): Promise<Uint8Array> => new Uint8Array(await (await fetch(url)).arrayBuffer());
 /** Un choix modifié périme l'aperçu. */
 function stale(): void { URL.revokeObjectURL(previewUrl); previewUrl = ""; preview.replaceChildren(); }
 
@@ -64,8 +67,10 @@ see.addEventListener("click", async () => {
   see.disabled = true;
   try {
     const current = spec();
-    const image = block.choice.source === "roblox" ? new Uint8Array(await (await fetch(block.choice.image)).arrayBuffer()) : null;
-    const bytes = await renderPack(current, { landingUrl: `${location.origin}/`, avatarPng: image, preview: true });
+    const imported = block.choice.source === "roblox";
+    const image = imported ? await bytesOf(block.choice.image) : null;
+    const bust = imported && bustImage ? await bytesOf(bustImage) : null;
+    const bytes = await renderPack(current, { landingUrl: `${location.origin}/`, avatarPng: image, bustPng: bust, preview: true });
     stale();
     previewUrl = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: "application/pdf" }));
     preview.replaceChildren(h("p", {}, h("a", { href: previewUrl, target: "_blank" }, p.openPreview)),

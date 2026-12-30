@@ -105,3 +105,9 @@ Termine par : fichiers modifiés, hypothèses, points à valider.
 - Bonus (avatar Roblox seulement) : +1 par année d'ancienneté (max 4), +1 par tranche de 5 badges (max 2), porté par le QR (`b=`).
 - Mention : « Notes ludiques, non officielles ».
 - 20 avatars géométriques maison, 5 thèmes.
+
+## Pivot activity pack (branche feat/activity-pack-v1)
+- Produit : pack d'activités A4 (voir NOTE_PIVOT_ACTIVITY_PACK.md). Le studio de cartes est remplacé sur cette branche.
+- Contrat `PackSpec` (`pack-1`) ; les brouillons `DeckSpec` restent générables.
+- [P] Prix : Découverte 4,90 €, Complet 8,90 €, Saison 10,90 € (`PRICE_*_CENTS`).
+- Avatar Roblox : staging uniquement tant qu'aucune licence écrite n'est obtenue.

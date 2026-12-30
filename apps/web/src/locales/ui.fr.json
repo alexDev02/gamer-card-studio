@@ -43,5 +43,42 @@
   "player2": "Avatar du 2e joueur",
   "player1": "Ton avatar",
   "rights": "Je confirme que cet avatar m’appartient ou que j’ai l’accord pour l’utiliser sur ces cartes personnelles, et j’accepte les conditions de Studio A (service indépendant, non affilié à Roblox).",
-  "tryRoblox": "Utiliser mon avatar Roblox"
+  "tryRoblox": "Utiliser mon avatar Roblox",
+  "pack": {
+    "title": "Crée ton pack d’activités",
+    "intro": "Saisis ton pseudo, choisis ton pack et ton avatar. Découvre un aperçu, puis un parent valide la commande.",
+    "tier": "Pack",
+    "tiers": {
+      "starter": "Découverte : 4,90 €",
+      "full": "Complet : 8,90 €",
+      "seasonal": "Saison : 10,90 €"
+    },
+    "season": "Saison",
+    "seasons": {
+      "standard": "Classique",
+      "holidays": "Vacances",
+      "halloween": "Halloween",
+      "christmas": "Noël"
+    },
+    "ink": "Impression",
+    "inks": {
+      "color": "Couleurs",
+      "eco": "Économie d’encre"
+    },
+    "level": "Âge",
+    "levels": {
+      "1": "6 à 8 ans",
+      "2": "9 à 11 ans",
+      "3": "12 à 13 ans"
+    },
+    "answers": "Ajouter les corrigés",
+    "seePreview": "Voir l’aperçu",
+    "order": "Commander mon pack",
+    "openPreview": "Ouvrir l’aperçu",
+    "notice": "Compatible avec l’avatar du pseudo renseigné.",
+    "waiting": "En attente de la confirmation du paiement.",
+    "stuck": "La préparation prend trop de temps.",
+    "error": "La préparation a échoué (code {c}).",
+    "retry": "Réessayer"
+  }
 }

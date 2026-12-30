@@ -12,6 +12,9 @@ export interface Env {
   TURNSTILE_SECRET_KEY: string;
   DOWNLOAD_SIGNING_KEY: string;
   MAIL_API_KEY?: string;
+  PRICE_STARTER_CENTS?: string;
+  PRICE_FULL_CENTS?: string;
+  PRICE_SEASONAL_CENTS?: string;
   ROBLOX_AVATAR_ENABLED?: string;
   ROBLOX_SIGNALS_BADGES_ENABLED?: string;
   ROBLOX_RIGHTS_TEXT_VERSION?: string;

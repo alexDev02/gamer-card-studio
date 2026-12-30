@@ -42,3 +42,11 @@ export async function verifyProof(env: Env, player: PlayerDeck, proof: unknown):
   }
   return draftKey(proof as string);
 }
+
+/** Vérifie l'aperçu signé et renvoie la clé R2 du brouillon. */
+export async function proofKey(env: Env, handle: string, bonus: number, proof: unknown): Promise<string> {
+  if (typeof proof !== "string" || proof !== (await proofFor(env, handle, bonus))) {
+    throw new ApiError(400, "AVATAR_PROOF_INVALID", "Relancez la recherche de l’avatar");
+  }
+  return draftKey(proof);
+}

@@ -72,7 +72,8 @@ export const orderStatusResponseSchema = z.discriminatedUnion("status", [
     emailOptInSent: z.boolean(),
     shareUrl: z.url(),
   }),
-  z.strictObject({ ...orderBase, status: z.enum(["processing", "failed", "refunded"]) }),
+  z.strictObject({ ...orderBase, status: z.enum(["processing", "failed", "refunded"]),
+    stage: z.string().optional(), failedPage: z.number().int().optional(), errorCode: z.string().optional() }),
 ]);
 
 const orderKey = z.string().regex(/^orders\/cs_[A-Za-z0-9_]+\/[a-z-]+\.pdf$/);

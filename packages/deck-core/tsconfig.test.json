@@ -1,1 +1,1 @@
-{ "extends": "./tsconfig.json", "compilerOptions": { "types": ["node"] }, "include": ["*.ts", "tests/*.ts", "locales/*.json"] }
+{ "extends": "./tsconfig.json", "compilerOptions": { "types": ["node"] }, "include": ["*.ts", "pack/*.ts", "pack/*.json", "tests/*.ts", "locales/*.json"] }

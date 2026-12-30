@@ -11,7 +11,7 @@ function mock(o: { pending?: number; status?: number; type?: string; size?: numb
     if (input.includes("usernames")) return Response.json({ data: [{ id: 1 }] });
     if (input.endsWith("/v1/users/1")) return Response.json({ created: "2010-01-01T00:00:00Z" });
     if (input.includes("badges")) return Response.json({ data: Array(10).fill({}) });
-    if (input.includes("headshot")) return Response.json({ data: [pending-- > 0 ? { state: "Pending" } : { state: "Completed", imageUrl: "https://t1.rbxcdn.com/a" }] });
+    if (input.includes("thumbnails.roblox.com")) return Response.json({ data: [pending-- > 0 ? { state: "Pending" } : { state: "Completed", imageUrl: "https://t1.rbxcdn.com/a" }] });
     return new Response(o.size ? new Uint8Array(o.size).fill(0x89) : PNG, { headers: { "Content-Type": o.type ?? "image/png" } });
   });
   vi.stubGlobal("fetch", spy);
@@ -26,7 +26,13 @@ describe("module avatar", () => {
     expect(r?.signals.badgesCount).toBe(10);
     expect(r?.png).toEqual(PNG);
   });
-  it.each([{ status: 404 }, { status: 429 }, { status: 503 }, { pending: 3 }, { type: "text/html" }, { size: 1_000_001 }])(
+  it("vue en pied indisponible : reprend le portrait", async () => {
+    const spy = mock();
+    const normal = spy.getMockImplementation() as (u: string) => Promise<Response>;
+    spy.mockImplementation(async (u: string) => u.includes("/users/avatar?") ? Response.json({ data: [{ state: "Blocked" }] }) : normal(u));
+    expect((await fetchRobloxAvatar("Alex_1", { badges: false }))?.png).toEqual(PNG);
+  });
+  it.each([{ status: 404 }, { status: 429 }, { status: 503 }, { pending: 6 }, { type: "text/html" }, { size: 1_000_001 }])(
     "repli sur %o", async (o) => { mock(o); expect(await fetchRobloxAvatar("Alex_1", { badges: false })).toBeNull(); });
   it("drapeau faux ou production : zéro appel", async () => {
     const spy = mock();

@@ -3,6 +3,8 @@ import Stripe from "stripe";
 import { ApiError, DAY, DRAFT_TTL, RETENTION_DAYS, signToken, TOKEN_TTL, type Env } from "./http";
 import pdfEn from "./locales/pdf.en.json";
 import pdfFr from "./locales/pdf.fr.json";
+import { PackRenderError } from "@gcs/deck-core/pack";
+import { renderPackDraft } from "./pack";
 import { buildPdf } from "./pdf";
 
 export const stripeClient = (env: Env): Stripe => new Stripe(env.STRIPE_SECRET_KEY, { httpClient: Stripe.createFetchHttpClient() });
@@ -12,12 +14,13 @@ const KEEP = RETENTION_DAYS * DAY;
 export const avatarKey = (id: string, i: number): string => `staging/avatars/${id}${i ? "-2" : ""}.png`;
 
 export type State = "processing" | "ready" | "failed";
-export interface OrderState { status: State; seed: string; locale: "fr-FR" | "en-US"; emailSent: boolean; mode: string; bonus: string }
+export interface OrderState { status: State; seed: string; locale: "fr-FR" | "en-US"; emailSent: boolean; mode: string; bonus: string;
+  product?: string; updatedAt?: number; stage?: string; failedPage?: number; errorCode?: string }
 
 export const isRefunded = async (env: Env, id: string): Promise<boolean> => (await env.STATE.get(`refunded:${id}`)) !== null;
 export const getState = (env: Env, id: string): Promise<OrderState | null> => env.STATE.get<OrderState>(`state:${id}`, "json");
 const setState = (env: Env, id: string, s: OrderState): Promise<void> =>
-  env.STATE.put(`state:${id}`, JSON.stringify(s), { expirationTtl: KEEP });
+  env.STATE.put(`state:${id}`, JSON.stringify({ ...s, updatedAt: Date.now() }), { expirationTtl: KEEP });
 
 async function sendMail(env: Env, to: string, subject: string, text: string, idempotency: string): Promise<boolean> {
   if (!env.MAIL_API_KEY || !env.MAIL_FROM) return false;
@@ -40,12 +43,12 @@ export async function fulfil(env: Env, session: Stripe.Checkout.Session): Promis
     status: "processing", seed: meta["deck_seed"] ?? "", locale: meta["locale"] === "en-US" ? "en-US" : "fr-FR", emailSent: false,
     mode: meta["game_mode"] ?? "balanced", bonus: meta["bonus"] ?? "0",
   };
+  if (meta["product"] === "pack") state.product = "pack";
   await setState(env, id, state);
+  let stage = "draft";
   try {
-    const draft = deckSpecSchema.safeParse(await env.STATE.get(meta["draft_kv_key"] ?? "", "json"));
-    if (!draft.success || preflight(draft.data, { baseUrl: env.PUBLIC_BASE_URL }).computedSpecSha256 !== meta["deck_spec_sha256"]) {
-      throw new Error("draft_missing_or_altered");
-    }
+    const raw = await env.STATE.get(meta["draft_kv_key"] ?? "", "json");
+    stage = "avatar_copy";
     // Copie le brouillon sous l'identifiant de commande ; absent ou illisible = avatar maison.
     const photos = await Promise.all([0, 1].map(async (i) => {
       const source = meta[`avatar_${i}`];
@@ -55,9 +58,26 @@ export async function fulfil(env: Env, session: Stripe.Checkout.Session): Promis
       await env.ORDERS.put(avatarKey(id, i), bytes, { httpMetadata: { contentType: "image/png" } });
       return bytes;
     }));
-    await env.ORDERS.put(pdfKey(id), await buildPdf(draft.data, env.PUBLIC_BASE_URL, photos), { httpMetadata: { contentType: "application/pdf" } });
+    stage = "render";
+    let pdf: Uint8Array;
+    if (state.product === "pack") {
+      pdf = await renderPackDraft(env, raw, meta["deck_spec_sha256"], photos[0] ?? null);
+    } else {
+      const draft = deckSpecSchema.safeParse(raw);
+      if (!draft.success || preflight(draft.data, { baseUrl: env.PUBLIC_BASE_URL }).computedSpecSha256 !== meta["deck_spec_sha256"]) {
+        throw new PackRenderError("draft", null, "DRAFT_MISSING_OR_ALTERED");
+      }
+      pdf = await buildPdf(draft.data, env.PUBLIC_BASE_URL, photos);
+    }
+    stage = "r2_put";
+    await env.ORDERS.put(pdfKey(id), pdf, { httpMetadata: { contentType: "application/pdf" } });
   } catch (error) {
-    await setState(env, id, { ...state, status: "failed" });
+    const detail = error instanceof PackRenderError
+      ? { stage: error.stage, ...(error.failedPage === null ? {} : { failedPage: error.failedPage }), errorCode: error.errorCode }
+      : { stage, errorCode: "INTERNAL" };
+    // Aucune donnée personnelle : étape, page, code et référence de commande.
+    console.error("fulfil_failed", JSON.stringify({ order: id, ...detail }));
+    await setState(env, id, { ...state, ...detail, status: "failed" });
     throw error;
   }
   const to = session.customer_details?.email;

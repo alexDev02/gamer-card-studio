@@ -1,0 +1,206 @@
+{
+ "titles": [
+  "Architecte du Chaos",
+  "Sniper du Frigo",
+  "Maître du Lag",
+  "Ninja du Goûter",
+  "Capitaine Respawn",
+  "Génie du Parkour",
+  "Roi de la Sieste",
+  "Stratège Express"
+ ],
+ "powers": [
+  "Construction éclair",
+  "Réflexe de chat",
+  "Plan secret",
+  "Saut impossible",
+  "Sens du trésor",
+  "Calme absolu"
+ ],
+ "taglines": [
+  "Construit l’impensable en dix secondes.",
+  "Arrive toujours après la bataille.",
+  "A un plan. Personne ne sait lequel.",
+  "Saute d’abord, réfléchit ensuite.",
+  "Trouve le trésor, perd ses clés.",
+  "Ne panique jamais, sauf à table."
+ ],
+ "missions": [
+  "Sauve le village avant le goûter.",
+  "Retrouve la carte au trésor.",
+  "Construis un pont avant la nuit.",
+  "Ramène l’équipe au camp.",
+  "Déjoue le piège du sorcier."
+ ],
+ "nick": "Signé {u} · mode {p}",
+ "words": [
+  [
+   "toujours",
+   "toujour",
+   "toujourt"
+  ],
+  [
+   "beaucoup",
+   "beaucou",
+   "baucoup"
+  ],
+  [
+   "maison",
+   "maizon",
+   "méson"
+  ],
+  [
+   "aujourd’hui",
+   "aujourdui",
+   "ojourd’hui"
+  ],
+  [
+   "pharmacie",
+   "farmacie",
+   "pharmassie"
+  ],
+  [
+   "hibou",
+   "ibou",
+   "hibout"
+  ],
+  [
+   "château",
+   "chateau",
+   "châtau"
+  ],
+  [
+   "longtemps",
+   "lontemps",
+   "longtant"
+  ],
+  [
+   "monsieur",
+   "mosieur",
+   "monssieur"
+  ],
+  [
+   "parmi",
+   "parmis",
+   "parmie"
+  ],
+  [
+   "bientôt",
+   "bientot",
+   "bientôs"
+  ],
+  [
+   "accueil",
+   "acceuil",
+   "accueuil"
+  ]
+ ],
+ "vocab": [
+  [
+   "chien",
+   "dog"
+  ],
+  [
+   "chat",
+   "cat"
+  ],
+  [
+   "maison",
+   "house"
+  ],
+  [
+   "pomme",
+   "apple"
+  ],
+  [
+   "livre",
+   "book"
+  ],
+  [
+   "étoile",
+   "star"
+  ],
+  [
+   "arbre",
+   "tree"
+  ],
+  [
+   "ami",
+   "friend"
+  ],
+  [
+   "école",
+   "school"
+  ],
+  [
+   "eau",
+   "water"
+  ],
+  [
+   "soleil",
+   "sun"
+  ],
+  [
+   "jeu",
+   "game"
+  ]
+ ],
+ "ui": {
+  "coverTitle": "Kit coloriage de {u}",
+  "coverDesc": "Ton pack d’activités personnalisé.",
+  "how": "Comment utiliser",
+  "stepsCover": [
+   "Imprime à 100 %.",
+   "Coche chaque page terminée.",
+   "Écris ton prénom et la date."
+  ],
+  "stepsGames": [
+   "Imprime à 100 %.",
+   "Résous les trois jeux.",
+   "Colorie le décor."
+  ],
+  "stepsPost": [
+   "Découpe sur le trait.",
+   "Écris ton message.",
+   "Donne ou envoie la carte."
+  ],
+  "stepsMark": [
+   "Découpe la bande.",
+   "Colorie-la.",
+   "Glisse-la dans ton livre."
+  ],
+  "games": "Coloriages jeux",
+  "gamesDesc": "Joue, puis colorie.",
+  "post": "Carte postale",
+  "postDesc": "Un mot pour un ami.",
+  "mark": "Marque-page",
+  "markDesc": "Pour garder ta page.",
+  "spell": "Orthographe : entoure le mot bien écrit",
+  "math": "Calcul mental",
+  "lang": "Anglais : écris le mot en anglais",
+  "answers": "Corrigés",
+  "name": "Prénom / Pseudo",
+  "date": "Date",
+  "mission": "Mission",
+  "day": "Mission du jour",
+  "count": "Cartes découpées",
+  "edition": "Édition",
+  "editions": [
+   "Classique",
+   "Vacances",
+   "Halloween",
+   "Noël"
+  ],
+  "toc": "Sommaire",
+  "parent": "Parent : environ 30 min. Ciseaux à bouts ronds.",
+  "power": "Puissance",
+  "speed": "Vitesse",
+  "charisma": "Charisme",
+  "score": "Note",
+  "dear": "Salut !",
+  "to": "Adresse (inventée)",
+  "stamp": "Timbre",
+  "notice": "Compatible avec l’avatar du pseudo renseigné.",
+  "preview": "APERÇU"
+ }
+}

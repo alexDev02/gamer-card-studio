@@ -1,0 +1,206 @@
+{
+ "titles": [
+  "Chaos Architect",
+  "Fridge Sniper",
+  "Lag Master",
+  "Snack Ninja",
+  "Captain Respawn",
+  "Parkour Genius",
+  "Nap King",
+  "Express Strategist"
+ ],
+ "powers": [
+  "Lightning build",
+  "Cat reflexes",
+  "Secret plan",
+  "Impossible jump",
+  "Treasure sense",
+  "Total calm"
+ ],
+ "taglines": [
+  "Builds the unthinkable in ten seconds.",
+  "Always shows up after the battle.",
+  "Has a plan. Nobody knows which.",
+  "Jumps first, thinks later.",
+  "Finds treasure, loses keys.",
+  "Never panics, except at dinner."
+ ],
+ "missions": [
+  "Save the village before snack time.",
+  "Find the treasure map.",
+  "Build a bridge before dark.",
+  "Bring the team back to camp.",
+  "Beat the wizard’s trap."
+ ],
+ "nick": "From {u} · {p} mode",
+ "words": [
+  [
+   "because",
+   "becaus",
+   "becose"
+  ],
+  [
+   "friend",
+   "freind",
+   "frend"
+  ],
+  [
+   "house",
+   "hous",
+   "howse"
+  ],
+  [
+   "school",
+   "scool",
+   "shcool"
+  ],
+  [
+   "beautiful",
+   "beutiful",
+   "beautifull"
+  ],
+  [
+   "tomorrow",
+   "tommorow",
+   "tomorow"
+  ],
+  [
+   "library",
+   "libary",
+   "librery"
+  ],
+  [
+   "island",
+   "iland",
+   "ilsand"
+  ],
+  [
+   "people",
+   "peple",
+   "peopel"
+  ],
+  [
+   "night",
+   "nite",
+   "nigth"
+  ],
+  [
+   "answer",
+   "anser",
+   "answar"
+  ],
+  [
+   "garden",
+   "gardin",
+   "gardden"
+  ]
+ ],
+ "vocab": [
+  [
+   "dog",
+   "chien"
+  ],
+  [
+   "cat",
+   "chat"
+  ],
+  [
+   "house",
+   "maison"
+  ],
+  [
+   "apple",
+   "pomme"
+  ],
+  [
+   "book",
+   "livre"
+  ],
+  [
+   "star",
+   "étoile"
+  ],
+  [
+   "tree",
+   "arbre"
+  ],
+  [
+   "friend",
+   "ami"
+  ],
+  [
+   "school",
+   "école"
+  ],
+  [
+   "water",
+   "eau"
+  ],
+  [
+   "sun",
+   "soleil"
+  ],
+  [
+   "game",
+   "jeu"
+  ]
+ ],
+ "ui": {
+  "coverTitle": "{u}’s colouring kit",
+  "coverDesc": "Your personalised activity pack.",
+  "how": "How to use",
+  "stepsCover": [
+   "Print at 100%.",
+   "Tick each finished page.",
+   "Write your name and the date."
+  ],
+  "stepsGames": [
+   "Print at 100%.",
+   "Solve the three games.",
+   "Colour the scene."
+  ],
+  "stepsPost": [
+   "Cut along the line.",
+   "Write your message.",
+   "Give or post the card."
+  ],
+  "stepsMark": [
+   "Cut out the strip.",
+   "Colour it.",
+   "Slip it into your book."
+  ],
+  "games": "Colouring games",
+  "gamesDesc": "Play, then colour.",
+  "post": "Postcard",
+  "postDesc": "A note for a friend.",
+  "mark": "Bookmark",
+  "markDesc": "Keep your page.",
+  "spell": "Spelling: circle the correct word",
+  "math": "Mental maths",
+  "lang": "French: write the word in French",
+  "answers": "Answers",
+  "name": "Name / Nickname",
+  "date": "Date",
+  "mission": "Mission",
+  "day": "Mission of the day",
+  "count": "Cards cut out",
+  "edition": "Edition",
+  "editions": [
+   "Classic",
+   "Holidays",
+   "Halloween",
+   "Christmas"
+  ],
+  "toc": "Contents",
+  "parent": "Parents: about 30 min. Use round-tip scissors.",
+  "power": "Power",
+  "speed": "Speed",
+  "charisma": "Charisma",
+  "score": "Rating",
+  "dear": "Hi!",
+  "to": "Address (made up)",
+  "stamp": "Stamp",
+  "notice": "Compatible with the avatar of the username entered.",
+  "preview": "PREVIEW"
+ }
+}

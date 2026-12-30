@@ -43,5 +43,42 @@
   "player2": "Second player avatar",
   "player1": "Your avatar",
   "rights": "I confirm this avatar is mine or I have permission to use it on these personal cards, and I accept Studio A’s terms (independent service, not affiliated with Roblox).",
-  "tryRoblox": "Use my Roblox avatar"
+  "tryRoblox": "Use my Roblox avatar",
+  "pack": {
+    "title": "Create your activity pack",
+    "intro": "Enter your username, pick your pack and avatar. See a preview, then a parent confirms the order.",
+    "tier": "Pack",
+    "tiers": {
+      "starter": "Discovery: €4.90",
+      "full": "Complete: €8.90",
+      "seasonal": "Season: €10.90"
+    },
+    "season": "Season",
+    "seasons": {
+      "standard": "Classic",
+      "holidays": "Holidays",
+      "halloween": "Halloween",
+      "christmas": "Christmas"
+    },
+    "ink": "Printing",
+    "inks": {
+      "color": "Colour",
+      "eco": "Ink saver"
+    },
+    "level": "Age",
+    "levels": {
+      "1": "6 to 8",
+      "2": "9 to 11",
+      "3": "12 to 13"
+    },
+    "answers": "Add the answers",
+    "seePreview": "Show preview",
+    "order": "Order my pack",
+    "openPreview": "Open the preview",
+    "notice": "Compatible with the avatar of the username entered.",
+    "waiting": "Waiting for payment confirmation.",
+    "stuck": "Preparation is taking too long.",
+    "error": "Preparation failed (code {c}).",
+    "retry": "Try again"
+  }
 }

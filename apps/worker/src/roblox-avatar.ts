@@ -35,6 +35,22 @@ async function readImage(res: Response): Promise<Uint8Array> {
   return bytes;
 }
 
+async function fetchView(view: "avatar" | "avatar-headshot", id: number): Promise<Uint8Array | null> {
+  const url = `https://thumbnails.roblox.com/v1/users/${view}?userIds=${id}&size=720x720&format=Png&isCircular=false`;
+  for (let attempt = 0; attempt <= 2; attempt++) {
+    if (attempt > 0) await new Promise((r) => setTimeout(r, 500));
+    const thumb = (await getJson<{ data?: { state?: string; imageUrl?: string }[] }>(url)).data?.[0];
+    if (thumb?.state === "Pending") continue;
+    if (thumb?.state !== "Completed" || !thumb.imageUrl) throw new Error(`state_${thumb?.state ?? "missing"}`);
+    const image = new URL(thumb.imageUrl);
+    if (image.protocol !== "https:" || !image.hostname.endsWith(".rbxcdn.com")) throw new Error("host");
+    const res = await call(image.href, { redirect: "manual" });
+    if (res.status >= 300 && res.status < 400) throw new Error("redirect");
+    return readImage(res);
+  }
+  throw new Error("still_pending");
+}
+
 export async function fetchRobloxAvatar(pseudo: unknown, opts: { badges: boolean; now?: number }): Promise<RobloxResult | null> {
   const name = sanitizePseudo(pseudo);
   if (!name) return null;
@@ -54,17 +70,13 @@ export async function fetchRobloxAvatar(pseudo: unknown, opts: { badges: boolean
       const badges = await getJson<{ data?: unknown[] }>(`https://badges.roblox.com/v1/users/${id}/badges?limit=10`).catch(() => null);
       badgesCount = badges?.data?.length ?? 0;
     }
-    const url = `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${id}&size=720x720&format=Png&isCircular=false`;
-    for (let attempt = 0; attempt <= 2; attempt++) {
-      if (attempt > 0) await new Promise((r) => setTimeout(r, 500));
-      const thumb = (await getJson<{ data?: { state?: string; imageUrl?: string }[] }>(url)).data?.[0];
-      if (thumb?.state === "Pending") continue;
-      if (thumb?.state !== "Completed" || !thumb.imageUrl) return null;
-      const image = new URL(thumb.imageUrl);
-      if (image.protocol !== "https:" || !image.hostname.endsWith(".rbxcdn.com")) return null;
-      const imgRes = await call(image.href, { redirect: "manual" });
-if (imgRes.status >= 300 && imgRes.status < 400) return null;
-return { png: await readImage(imgRes), signals: { accountAgeYears, badgesCount } };
+    // Vue en pied d'abord ; le portrait reste le filet de sécurité.
+    for (const view of ["avatar", "avatar-headshot"] as const) {
+      const png = await fetchView(view, id as number).catch((error: unknown) => {
+        console.warn("avatar_view_failed", view, error instanceof Error ? error.message : "unknown");
+        return null;
+      });
+      if (png) return { png, signals: { accountAgeYears, badgesCount } };
     }
     return null;
   } catch (error) {

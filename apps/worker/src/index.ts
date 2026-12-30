@@ -1,10 +1,11 @@
 import { avatarPreview } from "./avatar";
 import { ApiError, json, type Env } from "./http";
-import { checkout, downloadPdf, orderStatus, resendLink, webhook } from "./routes";
+import { checkout, downloadPdf, orderStatus, resendLink, retryOrder, webhook } from "./routes";
 
 const ROUTES: Record<string, (req: Request, env: Env) => Promise<Response>> = {
   "POST /api/avatar-preview": avatarPreview,
   "POST /api/checkout": checkout,
+  "POST /api/retry": retryOrder,
   "POST /api/webhooks/stripe": webhook,
   "GET /api/order-status": orderStatus,
   "GET /api/download": downloadPdf,
@@ -22,7 +23,7 @@ export const worker = {
       if (error instanceof ApiError) {
         return json({ error: { code: error.code, message: error.message, fields: error.fields, requestId } }, error.status);
       }
-      console.error(requestId, error instanceof Error ? error.stack ?? error.message : error);
+      console.error(requestId, error instanceof Error ? error.name : "unknown");
       return json({ error: { code: "INTERNAL", message: "Erreur interne", fields: [], requestId } }, 500);
     }
   },

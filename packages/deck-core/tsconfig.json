@@ -7,5 +7,5 @@
     "isolatedModules": true, "verbatimModuleSyntax": true, "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true, "skipLibCheck": true, "noEmit": true
   },
-  "include": ["*.ts", "locales/*.json"]
+  "include": ["*.ts", "pack/*.ts", "pack/*.json", "locales/*.json"]
 }

@@ -29,8 +29,10 @@ describe("pack", () => {
   it("trait noir et blanc pur, et erreur localisée", async () => {
     const px = new Uint8Array(16 * 16 * 4);
     for (let i = 0; i < 16 * 8; i++) px.set([200, 40, 40, 255], i * 4);
-    const out = new Uint8Array(UPNG.toRGBA8(UPNG.decode(toLineArt(new Uint8Array(UPNG.encode([px.buffer], 16, 16, 0))).slice().buffer))[0] as ArrayBuffer);
-    expect(new Set(out.filter((_, i) => i % 4 === 0))).toEqual(new Set([0, 255]));
+    const art = toLineArt(new Uint8Array(UPNG.encode([px.buffer], 16, 16, 0)));
+    expect(art.strokes.startsWith("M")).toBe(true);
+    // Marges transparentes rognées : la forme 16×8 reste plus large que haute.
+    expect(art.width).toBeGreaterThan(art.height);
     const bad = buildPack({ ...input, avatar: { source: "roblox", themeId: "sport", modelId: "sport-1" } });
     await expect(renderPack(bad, { landingUrl: "https://x.test/", avatarPng: new Uint8Array([1, 2]) })).rejects.toMatchObject({ stage: "avatar" });
   });

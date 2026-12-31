@@ -56,12 +56,12 @@ export function glyph(page: PDFPage, name: string, x: number, y: number, size = 
   for (const d of G[name] ?? []) {
     const open = !d.includes("Z");
     page.drawSvgPath(d, { x: x * PT, y: (297 - y) * PT, scale: PT * size, rotate: degrees(angle),
-      borderColor: rgb(0, 0, 0), borderWidth: 1.5 / (PT * size), ...(open ? {} : { color: rgb(1, 1, 1) }) });
+      borderColor: rgb(0, 0, 0), borderWidth: 1.1 / (PT * size), ...(open ? {} : { color: rgb(1, 1, 1) }) });
   }
 }
 
 /** Trait libre en coordonnées page. */
-export function stroke(page: PDFPage, d: string, width = 1.5): void {
+export function stroke(page: PDFPage, d: string, width = 1.1): void {
   page.drawSvgPath(d, { x: 0, y: 297 * PT, scale: PT, borderColor: rgb(0, 0, 0), borderWidth: width / PT });
 }
 

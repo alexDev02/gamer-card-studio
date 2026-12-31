@@ -1,8 +1,8 @@
 /** Rendu A4 unique, utilisé par l'aperçu web et par le Worker. Unités : mm depuis le haut gauche. */
-import { degrees, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { degrees, LineCapStyle, PDFDocument, rgb, StandardFonts, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import qrcode from "qrcode-generator";
 import { avatarShapes } from "../catalog";
-import { toLineArt } from "./lineart";
+import { toLineArt, type LineArt } from "./lineart";
 import { makeGames, type Games } from "./games";
 import { drawScene, THEMES } from "./scenes";
 import { packText, type PackSpec, type PageType } from "./spec";
@@ -16,7 +16,7 @@ const pt = (mm: number): number => (mm * 72) / 25.4;
 const BLACK = rgb(0, 0, 0);
 const hex = (v: string) => { const n = Number.parseInt(v.slice(1), 16); return rgb((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255); };
 
-interface Ctx { spec: PackSpec; page: PDFPage; font: PDFFont; bold: PDFFont; photo: PDFImage | null; line: PDFImage | null; bust: PDFImage | null; url: string; index: number }
+interface Ctx { spec: PackSpec; page: PDFPage; font: PDFFont; bold: PDFFont; photo: PDFImage | null; line: (LineArt & { image: PDFImage }) | null; bust: PDFImage | null; url: string; index: number }
 
 function text(c: Ctx, value: string, x: number, y: number, size = 11, maxW = 186, bold = false): void {
   const font = bold ? c.bold : c.font;
@@ -31,9 +31,21 @@ function rect(c: Ctx, x: number, y: number, w: number, h: number, dashed = false
 const path = (c: Ctx, d: string, x: number, y: number, scale = 1): void =>
   c.page.drawSvgPath(d, { x: pt(x), y: pt(297 - y), scale: pt(1) * scale, borderColor: BLACK, borderWidth: 1.2 / (pt(1) * scale) });
 
+/** Coloriage dans le cadre donné, posé en bas, sans recadrage. Traits de 0,9 pt quelle que soit la taille. */
+function lineDrawing(c: Ctx, line: LineArt & { image: PDFImage }, x: number, y: number, maxW: number, maxH: number): void {
+  const mm = Math.min(maxW / line.width, maxH / line.height);
+  const w = line.width * mm, h = line.height * mm;
+  const left = x + (maxW - w) / 2, top = y + maxH - h;
+  c.page.drawImage(line.image, { x: pt(left), y: pt(297 - top - h), width: pt(w), height: pt(h) });
+  const at = { x: pt(left), y: pt(297 - top), scale: pt(mm) };
+  c.page.drawSvgPath(line.strokes, { ...at, borderColor: BLACK, borderWidth: 0.9 / at.scale, borderLineCap: LineCapStyle.Round });
+  if (line.fills) c.page.drawSvgPath(line.fills, { ...at, color: BLACK, borderWidth: 0 });
+}
+
 /** `color` faux = version à colorier. */
 function avatar(c: Ctx, x: number, y: number, size: number, color: boolean, bust = false): void {
-  const img = color ? (bust ? c.bust ?? c.photo : c.photo) : c.line;
+  if (!color && c.line) { lineDrawing(c, c.line, x, y, size, size); return; }
+  const img = color ? (bust ? c.bust ?? c.photo : c.photo) : null;
   if (img) {
     // Ajustement « contain » : jamais de recadrage.
     const k = Math.min(pt(size) / img.width, pt(size) / img.height), w = img.width * k, h = img.height * k;
@@ -148,7 +160,9 @@ const PAGES: Partial<Record<PageType, (c: Ctx) => void>> = {
       text(c, `${i + 1}.  ${q}`, 122, 24 + i * 8, 11.5, 72);
     });
     drawScene(c.page, THEMES[n] ?? "music", c.spec.season);
-    avatar(c, 42, 126, 126, false);
+    // Personnage en grand : environ 70 % de la hauteur de page.
+    if (c.line) lineDrawing(c, c.line, 30, 66, 150, 208);
+    else avatar(c, 25, 108, 160, false);
     footer(c);
   },
   postcard(c) {
@@ -208,13 +222,15 @@ export async function renderPack(spec: PackSpec, options: RenderOptions): Promis
     const font = await doc.embedFont(StandardFonts.Helvetica);
     const bold = await doc.embedFont(StandardFonts.HelveticaBold);
     stage = "avatar";
-    let photo: PDFImage | null = null, line: PDFImage | null = null;
+    let photo: PDFImage | null = null;
+    let line: Ctx["line"] = null;
     let bust: PDFImage | null = null;
     if (spec.avatar.source === "roblox" && options.bustPng) bust = await doc.embedPng(options.bustPng);
     if (spec.avatar.source === "roblox" && options.avatarPng) {
       photo = await doc.embedPng(options.avatarPng);
       stage = "lineart";
-      line = await doc.embedPng(toLineArt(options.avatarPng));
+      const art = toLineArt(options.avatarPng);
+      line = { ...art, image: await doc.embedPng(art.mask) };
     }
     const all = spec.pages.map((type, index) => ({ type, index }));
     // Aperçu : couverture, carnet, un coloriage et le marque-page.
